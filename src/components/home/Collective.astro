@@ -14,7 +14,7 @@ const { lang } = Astro.props;
 const posterImg = await getImage({ src: poster, width: 960, format: 'webp', quality: 60 });
 ---
 
-<section id={SECTION.collective} class="collective" aria-labelledby="collective-title">
+<section id={SECTION.collective} class="collective" aria-labelledby="collective-title" data-scene>
   <div class="collective__bg" aria-hidden="true">
     <video
       data-ambient
@@ -31,6 +31,9 @@ const posterImg = await getImage({ src: poster, width: 960, format: 'webp', qual
     ></video>
   </div>
 
+  <!-- Foco: la sección se descubre desde un círculo de luz que se abre -->
+  <div class="collective__spot" aria-hidden="true"></div>
+
   <div class="container collective__inner section">
     <SectionHeading id="collective-title" index={2} kicker={ui.collectiveKicker[lang]} lines={ui.collectiveTitle[lang]} />
 
@@ -39,6 +42,7 @@ const posterImg = await getImage({ src: poster, width: 960, format: 'webp', qual
     </ul>
 
     <div class="collective__text">
+      <i class="perch collective__perch" data-perch="6 0.85" data-perch-face="1"></i>
       <p class="lead" data-reveal>{collective.intro[lang]}</p>
       <p data-reveal style="--i:1">{collective.philosophy[lang]}</p>
     </div>
@@ -75,6 +79,41 @@ const posterImg = await getImage({ src: poster, width: 960, format: 'webp', qual
     background:
       linear-gradient(var(--ink), transparent 25%, transparent 70%, var(--ink)),
       radial-gradient(ellipse at 30% 50%, rgb(12 11 10 / 0.55), transparent 70%);
+  }
+
+  .collective__spot {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .collective__spot {
+      /* 0 foco cerrado → 1 escena iluminada (lee --se de scripts/scenes.ts) */
+      --open: clamp(0, (var(--se, 1) - 0.12) / 0.8, 1);
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      background: radial-gradient(
+        circle closest-side,
+        transparent 0 34%,
+        rgb(12 11 10 / 0.7) 52%,
+        var(--ink) 78%
+      );
+      /* Solo escala y opacidad: el círculo crece hasta salirse de la pantalla */
+      transform: scale(calc(1 + var(--open) * var(--open) * 6));
+      opacity: calc(1 - clamp(0, (var(--open) - 0.85) / 0.15, 1));
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+  }
+
+  .collective__text {
+    position: relative;
+  }
+
+  .collective__perch {
+    top: 0;
+    right: 16%;
   }
 
   .collective__pillars {

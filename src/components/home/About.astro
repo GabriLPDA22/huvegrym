@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import SectionHeading from '@/components/SectionHeading.astro';
+import Curtain from './Curtain.astro';
 import type { Lang } from '@/i18n/config';
 import { SECTION } from '@/i18n/routes';
 import { ui } from '@/i18n/ui';
@@ -13,7 +14,8 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<section id={SECTION.about} class="section about" aria-labelledby="about-title">
+<section id={SECTION.about} class="section about" aria-labelledby="about-title" data-scene>
+  <Curtain />
   <div class="container about__grid">
     <div class="about__text">
       <SectionHeading id="about-title" index={1} kicker={ui.aboutKicker[lang]} lines={ui.aboutTitle[lang]} />
@@ -21,7 +23,8 @@ const { lang } = Astro.props;
       <p class="about__body" data-reveal>{about.body[lang]}</p>
     </div>
 
-    <figure class="about__media drum" data-reveal>
+    <figure class="about__media" data-reveal>
+      <i class="perch about__perch" data-perch="-4 0.9" data-perch-face="-1"></i>
       <div class="about__frame" data-tilt>
         <Picture
           src={duo}
@@ -63,6 +66,11 @@ const { lang } = Astro.props;
 
   .about__media {
     position: relative;
+  }
+
+  .about__perch {
+    top: 0;
+    right: 14%;
   }
 
   .about__frame {

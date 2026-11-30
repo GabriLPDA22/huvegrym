@@ -1,0 +1,102 @@
+---
+/**
+ * Cinta: dos bandas de texto que se cruzan en diagonal y avanzan en sentidos
+ * opuestos con el scroll (--sv, ver scripts/scenes.ts). Separa el acto de la
+ * compañía del de los intérpretes. Puramente decorativa (aria-hidden): repite
+ * palabras que ya están en la página.
+ */
+import type { Lang } from '@/i18n/config';
+import { collective, site } from '@/data/site';
+import { artists } from '@/data/artists';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const a = [site.name, ...collective.pillars[lang]];
+const b = [...artists.map((x) => x.fullName), 'Zaragoza'];
+// Repetición suficiente para cubrir 2,5 anchos de pantalla en cualquier tamaño
+const line = (words: string[]) => Array.from({ length: 4 }, () => words).flat();
+---
+
+<div class="ribbon" data-scene aria-hidden="true">
+  <div class="ribbon__band ribbon__band--a">
+    <p>{line(a).map((w) => <span>{w}</span>)}</p>
+  </div>
+  <div class="ribbon__band ribbon__band--b">
+    <p>{line(b).map((w) => <span>{w}</span>)}</p>
+  </div>
+</div>
+
+<style>
+  .ribbon {
+    position: relative;
+    height: clamp(11rem, 8rem + 16vw, 24rem);
+    overflow: clip;
+    /* Como las secciones: no se maqueta (ni pide la fuente serif) hasta acercarse */
+    content-visibility: auto;
+    contain-intrinsic-size: auto clamp(11rem, 8rem + 16vw, 24rem);
+  }
+
+  .ribbon__band {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 50%;
+    padding-block: clamp(0.6rem, 0.4rem + 0.8vw, 1.2rem);
+    white-space: nowrap;
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.45);
+  }
+
+  .ribbon__band--a {
+    z-index: 2;
+    background: var(--gold);
+    color: var(--ink);
+    rotate: -6deg;
+    translate: 0 -55%;
+  }
+
+  .ribbon__band--b {
+    z-index: 1;
+    background: var(--ink-3);
+    color: var(--bone-dim);
+    rotate: 4deg;
+    translate: 0 -40%;
+    border-block: 1px solid var(--line-strong);
+  }
+
+  .ribbon__band p {
+    display: flex;
+    gap: 0;
+    font-family: var(--ff-serif);
+    font-size: clamp(1.9rem, 1.2rem + 3.4vw, 4.6rem);
+    line-height: 1;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .ribbon__band span::after {
+    content: '·';
+    margin-inline: 0.45em;
+    color: var(--bone);
+  }
+
+  .ribbon__band--b span::after {
+    color: var(--gold);
+  }
+
+  .ribbon__band--b p {
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ribbon__band--a p {
+      transform: translate3d(calc(-5% - var(--sv, 0.5) * 30%), 0, 0);
+    }
+
+    .ribbon__band--b p {
+      transform: translate3d(calc(-35% + var(--sv, 0.5) * 30%), 0, 0);
+    }
+  }
+</style>

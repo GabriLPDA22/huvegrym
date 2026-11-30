@@ -15,45 +15,55 @@ const { lang } = Astro.props;
 ---
 
 <section id={SECTION.artists} class="section artists" aria-labelledby="artists-title">
-  <div class="container">
-    <SectionHeading id="artists-title" index={3} kicker={ui.artistsKicker[lang]} lines={ui.artistsTitle[lang]} />
-  </div>
+  <div class="artists__pin" data-pin data-scene>
+    <div class="artists__sticky" data-sticky>
+      <div class="container">
+        <SectionHeading id="artists-title" index={3} kicker={ui.artistsKicker[lang]} lines={ui.artistsTitle[lang]} />
+      </div>
 
-  <ul class="artists__list container" role="list">
-    {
-      artists.map((a, i) => (
-        <li class="artist-card drum" data-reveal style={`--i:${i}`}>
-          <a class="artist-card__link" href={routes.artist(a.slug)[lang]} data-tilt>
-            <div class="artist-card__media" style={`view-transition-name: artist-${a.slug}; view-transition-class: morph`}>
-              <Picture
-                src={a.portrait.src}
-                formats={['avif']}
-                fallbackFormat="webp"
-                widths={[400, 600, 800, 1000]}
-                sizes="(min-width: 48em) 46vw, 100vw"
-                alt={a.portrait.alt[lang]}
-                loading="lazy"
-              />
-            </div>
-            <div class="artist-card__body">
-              <h3 class="artist-card__name">
-                <span>{a.shortName}</span>
-                <small>{a.fullName.replace(`${a.shortName} `, '')}</small>
-              </h3>
-              <p class="artist-card__role">{a.role[lang]}</p>
-              <span class="artist-card__cta">
-                {ui.viewPortfolio[lang]}
-                <Icon name="arrow" />
-              </span>
-            </div>
-          </a>
-          {a.portrait.credit && (
-            <PhotoCredit credit={a.portrait.credit} lang={lang} class="artist-card__credit" />
-          )}
-        </li>
-      ))
-    }
-  </ul>
+      <div class="artists__deck container">
+        <ul class="artists__list" role="list">
+          {
+            artists.map((a, i) => (
+              <li class="artist-card" data-reveal style={`--i:${i}`}>
+                <div class="artist-card__stage">
+                  <a class="artist-card__link" href={routes.artist(a.slug)[lang]} data-tilt>
+                    <div class="artist-card__media" style={`view-transition-name: artist-${a.slug}; view-transition-class: morph`}>
+                      <Picture
+                        src={a.portrait.src}
+                        formats={['avif']}
+                        fallbackFormat="webp"
+                        widths={[400, 600, 800, 1000]}
+                        sizes="(min-width: 48em) 46vw, 100vw"
+                        alt={a.portrait.alt[lang]}
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="artist-card__body">
+                      <h3 class="artist-card__name">
+                        <span>{a.shortName}</span>
+                        <small>{a.fullName.replace(`${a.shortName} `, '')}</small>
+                      </h3>
+                      <p class="artist-card__role">{a.role[lang]}</p>
+                      <span class="artist-card__cta">
+                        {ui.viewPortfolio[lang]}
+                        <Icon name="arrow" />
+                      </span>
+                    </div>
+                  </a>
+                  {a.portrait.credit && (
+                    <PhotoCredit credit={a.portrait.credit} lang={lang} class="artist-card__credit" />
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <i class="perch artists__perch artists__perch--a" data-perch="-6 0.8" data-perch-t="0.1" data-perch-face="-1"></i>
+        <i class="perch artists__perch artists__perch--b" data-perch="6 0.8" data-perch-t="0.92" data-perch-face="1"></i>
+      </div>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -190,6 +200,18 @@ const { lang } = Astro.props;
     }
   }
 
+  .artist-card__stage {
+    position: relative;
+  }
+
+  .artists__deck {
+    position: relative;
+  }
+
+  .artists__perch {
+    display: none;
+  }
+
   @media (min-width: 48em) {
     .artists__list {
       grid-template-columns: 1fr 1fr;
@@ -197,14 +219,170 @@ const { lang } = Astro.props;
     .artist-card:nth-child(2) {
       margin-top: clamp(4rem, 10vw, 9rem);
     }
+  }
 
-    /* Díptico: los dos retratos se miran ligeramente (ver @keyframes drum) */
-    .artist-card:nth-child(1) {
-      --ry: 5deg;
+  /* ==================== Escena fijada ====================
+     Solo con altura suficiente para que la tarjeta quepa entera; si no (móvil en
+     horizontal), se queda el listado normal de arriba.
+     --sp lo escribe scripts/scenes.ts (0 al fijarse → 1 al soltarse). */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 38em) {
+    :global(.js) .artists {
+      padding-block: 0;
+      contain-intrinsic-size: auto 280svh;
     }
 
-    .artist-card:nth-child(2) {
-      --ry: -5deg;
+    :global(.js) .artists__pin {
+      height: 280svh;
+    }
+
+    :global(.js) .artists__sticky {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100svh;
+      padding-block: calc(var(--header-h) + 1rem) 1.5rem;
+      overflow: clip;
+    }
+
+    :global(.js) .artists__deck {
+      /* La tarjeta se dimensiona contra la caja disponible (container queries) */
+      container-type: size;
+      flex: 1;
+      min-height: 0;
+      margin-top: clamp(1.25rem, 3svh, 2.5rem);
+      --w: min(100cqw, 80cqh);
+    }
+
+    :global(.js) .artists__list {
+      display: grid;
+      height: 100%;
+      margin-top: 0;
+      place-items: center;
+    }
+
+    :global(.js) .artist-card {
+      grid-area: 1 / 1;
+      width: var(--w);
+      margin-top: 0;
+    }
+
+    :global(.js) .artist-card__stage {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Penumbra del intérprete que queda atrás */
+    :global(.js) .artist-card__stage::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Móvil: Hugo en escena; Vega entra desde la derecha y él retrocede */
+    :global(.js) .artists__pin {
+      --v: clamp(0, (var(--sp, 0) - 0.2) / 0.52, 1);
+    }
+
+    :global(.js) .artist-card:nth-child(1) .artist-card__stage {
+      transform: perspective(1400px) translate3d(calc(var(--v) * -16%), 0, calc(var(--v) * -260px))
+        rotateY(calc(var(--v) * 28deg));
+    }
+
+    :global(.js) .artist-card:nth-child(1) .artist-card__stage::after {
+      opacity: calc(var(--v) * 0.55);
+    }
+
+    :global(.js) .artist-card:nth-child(2) {
+      z-index: 1;
+    }
+
+    :global(.js) .artist-card:nth-child(2) .artist-card__stage {
+      transform-origin: 0 50%;
+      transform: perspective(1400px) translate3d(calc((1 - var(--v)) * 115%), 0, 0)
+        rotateY(calc((1 - var(--v)) * -42deg));
+    }
+
+    /* Perchas: sobre el borde superior de cada retrato */
+    :global(.js) .artists__perch {
+      display: block;
+      top: calc(50% - var(--w) * 0.625);
+    }
+
+    :global(.js) .artists__perch--a {
+      left: calc(50% + var(--w) * 0.28);
+    }
+
+    :global(.js) .artists__perch--b {
+      left: calc(50% - var(--w) * 0.28);
+    }
+
+    /* Escritorio: llegan desde los laterales y quedan frente a frente */
+    @media (min-width: 48em) {
+      :global(.js) .artists__deck {
+        --w: min(44cqw, 80cqh);
+      }
+
+      :global(.js) .artists__pin {
+        --v: clamp(0, var(--sp, 0) / 0.55, 1);
+        height: 230svh;
+      }
+
+      :global(.js) .artists__list {
+        grid-template-columns: 1fr 1fr;
+        column-gap: clamp(1.5rem, 3vw, 3rem);
+      }
+
+      :global(.js) .artist-card {
+        grid-area: auto;
+      }
+
+      :global(.js) .artist-card:nth-child(1) {
+        justify-self: end;
+      }
+
+      :global(.js) .artist-card:nth-child(2) {
+        justify-self: start;
+      }
+
+      :global(.js) .artist-card:nth-child(1) .artist-card__stage {
+        transform-origin: 100% 50%;
+        transform: perspective(1600px) translate3d(calc((1 - var(--v)) * -60%), 0, calc((1 - var(--v)) * -220px))
+          rotateY(calc(7deg + (1 - var(--v)) * 38deg));
+      }
+
+      :global(.js) .artist-card:nth-child(1) .artist-card__stage::after {
+        opacity: calc((1 - var(--v)) * 0.6);
+      }
+
+      :global(.js) .artist-card:nth-child(2) .artist-card__stage {
+        transform: perspective(1600px) translate3d(calc((1 - var(--v)) * 60%), 0, calc((1 - var(--v)) * -220px))
+          rotateY(calc(-7deg - (1 - var(--v)) * 38deg));
+      }
+
+      :global(.js) .artist-card:nth-child(2) .artist-card__stage::after {
+        opacity: calc((1 - var(--v)) * 0.6);
+      }
+
+      :global(.js) .artists__perch {
+        top: calc(50% - var(--w) * 0.625);
+      }
+
+      :global(.js) .artists__perch--a {
+        left: calc(50% - var(--w) * 0.3);
+      }
+
+      :global(.js) .artists__perch--b {
+        left: calc(50% + var(--w) * 0.3);
+      }
+    }
+
+    /* Nombre a escala de la tarjeta (no de la pantalla) */
+    :global(.js) .artist-card__name {
+      font-size: calc(var(--w) * 0.3);
     }
   }
 </style>

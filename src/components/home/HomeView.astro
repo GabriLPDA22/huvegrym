@@ -9,6 +9,8 @@ import Videos from './Videos.astro';
 import Venues from './Venues.astro';
 import Dates from './Dates.astro';
 import Contact from './Contact.astro';
+import Flight from './Flight.astro';
+import Ribbon from './Ribbon.astro';
 import Quote from '@/components/Quote.astro';
 import type { Lang } from '@/i18n/config';
 import { routes } from '@/i18n/routes';
@@ -45,6 +47,7 @@ const jsonLd = graph(
   <Hero lang={lang} />
   <About lang={lang} />
   <Collective lang={lang} />
+  <Ribbon lang={lang} />
   <Artists lang={lang} />
   <Pieces lang={lang} />
   <Videos lang={lang} />
@@ -52,4 +55,5 @@ const jsonLd = graph(
   <Dates lang={lang} />
   <Quote text={quote.text[lang]} author={quote.author} lang={lang === 'es' ? 'es' : 'en'} />
   <Contact lang={lang} />
+  <Flight />
 </BaseLayout>

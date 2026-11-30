@@ -18,7 +18,8 @@ const { lang } = Astro.props;
     <div class="videos__grid">
       {
         pieces.map((p, i) => (
-          <div class="drum" data-reveal style={`--i:${i}`}>
+          <div class="videos__screen" data-scene>
+            {i === 0 && <i class="perch videos__perch" data-perch="4 0.8" data-perch-face="1"></i>}
             <VideoPlayer video={p.video} title={p.title} lang={lang} />
           </div>
         ))
@@ -36,6 +37,25 @@ const { lang } = Astro.props;
     display: grid;
     gap: clamp(2.5rem, 5vw, 3rem);
     margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .videos__screen {
+    position: relative;
+  }
+
+  .videos__perch {
+    top: 0;
+    right: 12%;
+  }
+
+  /* Cada pantalla se levanta desde el suelo del escenario al entrar (--se) */
+  @media (prefers-reduced-motion: no-preference) {
+    .videos__screen {
+      --e: clamp(0, var(--se, 1) / 0.62, 1);
+      transform-origin: 50% 100%;
+      transform: perspective(1300px) rotateX(calc((1 - var(--e)) * 48deg)) scale(calc(0.86 + var(--e) * 0.14));
+      opacity: calc(0.25 + var(--e) * 0.75);
+    }
   }
 
   @media (min-width: 64em) {

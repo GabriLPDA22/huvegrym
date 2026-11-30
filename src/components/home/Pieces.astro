@@ -14,70 +14,113 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<section id={SECTION.pieces} class="section pieces" aria-labelledby="pieces-title">
+<section id={SECTION.pieces} class="section pieces" aria-labelledby="pieces-title" style={`--n:${pieces.length}`}>
   <div class="container">
     <SectionHeading id="pieces-title" index={4} kicker={ui.piecesKicker[lang]} lines={ui.piecesTitle[lang]} />
+  </div>
 
-    <ol class="pieces__list" role="list">
+  <div class="pieces__pin" data-pin data-scene>
+    <div class="pieces__sticky" data-sticky>
+      <div class="pieces__track">
+        <!-- Trazo coreográfico: recorrido de suelo que une las obras -->
+        <svg class="pieces__trace" viewBox={`0 0 ${pieces.length * 100} 100`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path
+            pathLength="1"
+            d={pieces
+              .map((_, i) => {
+                const x = i * 100;
+                return i === 0
+                  ? `M ${x + 8} 88 C ${x + 40} 98, ${x + 70} 70, ${x + 92} 80`
+                  : `C ${x + 6} 86, ${x + 4} 62, ${x + 14} 66 C ${x + 24} 70, ${x + 16} 90, ${x + 8} 84 C ${x + 30} 98, ${x + 70} 72, ${x + 92} 82`;
+              })
+              .join(' ')}
+          ></path>
+        </svg>
+        <ol class="pieces__list" role="list">
+        {
+          pieces.map((p, i) => (
+            <li class="piece" data-panel style={`--i:${i}`}>
+              <div class="piece__frame" data-reveal>
+                <a class="piece__media" href={routes.piece(p.slug)[lang]} tabindex="-1" aria-hidden="true" data-tilt style={`view-transition-name: piece-${p.slug}; view-transition-class: morph`}>
+                  <Picture
+                    src={p.image}
+                    formats={['avif']}
+                    fallbackFormat="webp"
+                    widths={[480, 800, 1200, 1600]}
+                    sizes="(min-width: 64em) 58vw, 100vw"
+                    alt=""
+                    loading="lazy"
+                  />
+                  <video
+                    class="piece__clip"
+                    data-preview
+                    data-src={p.clip.mp4}
+                    data-src-webm={p.clip.webm}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    width="800"
+                    height="450"
+                    tabindex="-1"
+                  ></video>
+                </a>
+                {p.credit && <PhotoCredit credit={p.credit} lang={lang} class="piece__credit" />}
+              </div>
+              <div class="piece__body" data-reveal style="--i:1">
+                <span class="piece__index">
+                  {String(i + 1).padStart(2, '0')}
+                  <span class="piece__total"> / {String(pieces.length).padStart(2, '0')}</span>
+                </span>
+                <h3 class="piece__title">
+                  <a href={routes.piece(p.slug)[lang]}>{p.title}</a>
+                </h3>
+                <ul class="piece__tags" role="list">
+                  {p.tags.map((t) => (
+                    <li class="tag">{t[lang]}</li>
+                  ))}
+                </ul>
+                <p class="piece__preview">{p.preview[lang]}</p>
+                <a class="link-arrow" href={routes.piece(p.slug)[lang]}>
+                  {ui.viewPiece[lang]}
+                  <span class="sr-only">: {p.title}</span>
+                  <Icon name="arrow" />
+                </a>
+              </div>
+              <span class="piece__ghost" aria-hidden="true">{p.title}</span>
+            </li>
+          ))
+        }
+        </ol>
+      </div>
       {
-        pieces.map((p, i) => (
-          <li class="piece">
-            <div class="piece__frame drum" data-reveal>
-            <a class="piece__media" href={routes.piece(p.slug)[lang]} tabindex="-1" aria-hidden="true" data-tilt style={`view-transition-name: piece-${p.slug}; view-transition-class: morph`}>
-              <Picture
-                src={p.image}
-                formats={['avif']}
-                fallbackFormat="webp"
-                widths={[480, 800, 1200, 1600]}
-                sizes="(min-width: 64em) 58vw, 100vw"
-                alt=""
-                loading="lazy"
-              />
-              <video
-                class="piece__clip"
-                data-preview
-                data-src={p.clip.mp4}
-                data-src-webm={p.clip.webm}
-                muted
-                loop
-                playsinline
-                preload="none"
-                width="800"
-                height="450"
-                tabindex="-1"
-              ></video>
-            </a>
-            {p.credit && <PhotoCredit credit={p.credit} lang={lang} class="piece__credit" />}
-            </div>
-            <div class="piece__body" data-reveal style="--i:1">
-              <span class="piece__index">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="piece__title">
-                <a href={routes.piece(p.slug)[lang]}>{p.title}</a>
-              </h3>
-              <ul class="piece__tags" role="list">
-                {p.tags.map((t) => (
-                  <li class="tag">{t[lang]}</li>
-                ))}
-              </ul>
-              <p class="piece__preview">{p.preview[lang]}</p>
-              <a class="link-arrow" href={routes.piece(p.slug)[lang]}>
-                {ui.viewPiece[lang]}
-                <span class="sr-only">: {p.title}</span>
-                <Icon name="arrow" />
-              </a>
-            </div>
-          </li>
+        pieces.map((_, i) => (
+          <i
+            class={`perch pieces__perch pieces__perch--${i % 2 ? 'b' : 'a'}`}
+            data-perch={i % 2 ? '8 0.75' : '-8 0.75'}
+            data-perch-t={String(pieces.length > 1 ? 0.06 + (0.88 * i) / (pieces.length - 1) : 0.5)}
+            data-perch-face={i % 2 ? '1' : '-1'}
+          ></i>
         ))
       }
-    </ol>
+    </div>
   </div>
 </section>
 
 <style>
+  /* ==================== Listado (por defecto) ==================== */
   .pieces__list {
     display: grid;
     gap: clamp(4rem, 10vw, 9rem);
-    margin-top: clamp(3rem, 6vw, 5rem);
+    width: min(100% - 2 * var(--gutter), var(--maxw));
+    margin: clamp(3rem, 6vw, 5rem) auto 0;
+  }
+
+  .pieces__trace,
+  .piece__ghost,
+  .piece__total,
+  .pieces__perch {
+    display: none;
   }
 
   .piece {
@@ -91,14 +134,11 @@ const { lang } = Astro.props;
   }
 
   .piece__media {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 11;
     overflow: hidden;
     background: var(--ink-3);
-  }
-
-  .piece__media {
-    position: relative;
   }
 
   .piece__media :global(img),
@@ -134,6 +174,10 @@ const { lang } = Astro.props;
     font-weight: 700;
     letter-spacing: 0.2em;
     color: var(--gold);
+  }
+
+  .piece__total {
+    color: var(--muted);
   }
 
   .piece__title {
@@ -190,6 +234,161 @@ const { lang } = Astro.props;
     .piece:nth-child(even) .piece__credit {
       left: auto;
       right: 0.75rem;
+    }
+  }
+
+  /* ==================== Pista horizontal fijada ====================
+     Una obra por pantalla. La página baja y la pista avanza de lado (--sp de
+     scripts/scenes.ts). Solo transform: ni layout ni repintado por fotograma,
+     salvo el trazo (un único path SVG).
+     Requiere altura suficiente para que cada obra quepa entera. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 38em) {
+    :global(.js) .pieces {
+      padding-bottom: 0;
+      contain-intrinsic-size: auto calc(100svh + (var(--n) - 1) * 120svh + 30rem);
+    }
+
+    :global(.js) .pieces__pin {
+      /* 100svh por obra + tramo de recorrido entre ellas */
+      height: calc(100svh + (var(--n) - 1) * 120svh);
+    }
+
+    :global(.js) .pieces__sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+
+    :global(.js) .pieces__list {
+      display: flex;
+      gap: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    :global(.js) .pieces__track {
+      position: relative;
+      width: calc(var(--n) * 100%);
+      height: 100%;
+      transform: translate3d(calc(var(--sp, 0) * (1 - var(--n)) / var(--n) * 100%), 0, 0);
+      will-change: transform;
+    }
+
+    :global(.js) .piece {
+      /* Posición relativa al centro de la pantalla: −1 entrando, 0 centrada, 1 saliendo */
+      --lp: calc(var(--sp, 0) * (var(--n) - 1) - var(--i));
+      flex: 0 0 calc(100% / var(--n));
+      align-content: center;
+      gap: clamp(1rem, 3svh, 1.75rem);
+      padding: calc(var(--header-h) + 0.5rem) var(--gutter) 1.5rem;
+    }
+
+    /* Sin transición en transform: lo mueve el scroll fotograma a fotograma */
+    :global(.js) .pieces__track .piece__frame {
+      transition-property: opacity;
+      transform: rotate(calc(var(--lp) * -7deg)) translate3d(calc(var(--lp) * 12%), 0, 0);
+    }
+
+    :global(.js) .piece__media {
+      aspect-ratio: auto;
+      height: min(calc((100vw - 2 * var(--gutter)) / 1.6), calc(100svh - 27rem));
+    }
+
+    :global(.js) .piece__title {
+      font-size: clamp(2.6rem, 1.6rem + 5vw, 7rem);
+    }
+
+    :global(.js) .piece__tags {
+      margin-top: 0.9rem;
+    }
+
+    :global(.js) .piece__preview {
+      margin-block: 0.9rem 0.6rem;
+    }
+
+    :global(.js) .piece__total {
+      display: inline;
+    }
+
+    /* Título gigante de fondo que cruza a otra velocidad (parallax de pista) */
+    :global(.js) .piece__ghost {
+      position: absolute;
+      left: 50%;
+      bottom: 6svh;
+      z-index: -1;
+      display: block;
+      font-family: var(--ff-serif);
+      font-style: italic;
+      font-size: clamp(7rem, 4rem + 22vw, 26rem);
+      line-height: 0.8;
+      white-space: nowrap;
+      color: transparent;
+      -webkit-text-stroke: 1px rgb(201 169 110 / 0.35);
+      transform: translate3d(calc(-50% + var(--lp) * -45vw), 0, 0);
+      pointer-events: none;
+    }
+
+    :global(.js) .pieces__trace {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    :global(.js) .pieces__trace path {
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 1;
+      /* Se dibuja medio panel por delante de la pantalla actual */
+      stroke-dashoffset: calc(1 - min(1, var(--sp, 0) + 0.5 / var(--n)));
+      opacity: 0.7;
+    }
+
+    /* Perchas: sobre la esquina superior de la foto (en el lado alterno) */
+    :global(.js) .pieces__perch {
+      display: block;
+      top: calc(var(--header-h) + 3svh);
+    }
+
+    :global(.js) .pieces__perch--a {
+      right: calc(var(--gutter) + 10%);
+    }
+
+    :global(.js) .pieces__perch--b {
+      left: calc(var(--gutter) + 10%);
+    }
+
+    @media (min-width: 64em) {
+      :global(.js) .piece {
+        align-content: center;
+        align-items: center;
+        padding-inline: max(var(--gutter), (100vw - var(--maxw)) / 2);
+      }
+
+      :global(.js) .piece__media {
+        height: min(calc(100svh - 12rem), 44vw);
+      }
+
+      :global(.js) .pieces__perch {
+        top: calc(50% - min(calc(100svh - 12rem), 44vw) / 2);
+      }
+
+      :global(.js) .pieces__perch--a {
+        right: auto;
+        left: max(calc(var(--gutter) + 52%), calc((100vw - var(--maxw)) / 2 + var(--maxw) * 0.52));
+      }
+
+      :global(.js) .pieces__perch--b {
+        left: max(calc(var(--gutter) + 36%), calc((100vw - var(--maxw)) / 2 + var(--maxw) * 0.36));
+      }
     }
   }
 </style>

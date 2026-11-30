@@ -24,6 +24,7 @@ const { lang } = Astro.props;
 
       <div class="contact__actions" data-reveal style="--i:1">
         <a class="contact__mail" href={`mailto:${site.email}`}>
+          <i class="perch contact__perch" data-perch="-4 0.9" data-perch-vy="0.5" data-perch-face="-1"></i>
           <span class="contact__mail-label">Email</span>
           <span class="contact__mail-value">{site.email}</span>
         </a>
@@ -58,7 +59,13 @@ const { lang } = Astro.props;
     color: var(--muted);
   }
 
+  .contact__perch {
+    top: 0.4rem;
+    right: 8%;
+  }
+
   .contact__mail {
+    position: relative;
     display: grid;
     gap: 0.4rem;
     padding-bottom: 1.25rem;

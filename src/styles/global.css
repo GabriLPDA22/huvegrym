@@ -233,10 +233,20 @@ ol[role='list'] {
 }
 
 /* Secciones fuera de pantalla: el navegador omite su render (y no pide sus
-   fuentes) hasta que se acercan al viewport. */
+   fuentes ni sus imágenes) hasta que se acercan al viewport. Las escenas fijadas
+   declaran su propia altura estimada (contain-intrinsic-size) en su componente;
+   scripts/scenes.ts lee posiciones en vivo, así que no le afecta. */
 .page-home main > section:not(.hero) {
   content-visibility: auto;
   contain-intrinsic-size: auto 1100px;
+}
+
+/* Perchas de la mariposa (scripts/scenes.ts): puntos invisibles */
+.perch {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
 /* ---------- Tipografía editorial ---------- */

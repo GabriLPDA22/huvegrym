@@ -21,13 +21,14 @@ const groups = VENUE_CATEGORIES.map((c) => ({ id: c, items: venues.filter((v) =>
       {
         groups.map((g, gi) => (
           <div class="venue-group" data-reveal style={`--i:${gi}`}>
+            {gi === 0 && <i class="perch venues__perch" data-perch="-6 0.7" data-perch-face="-1"></i>}
             <h3 class="venue-group__title">
               {ui.venueCategory[g.id][lang]}
               <span>{String(g.items.length).padStart(2, '0')}</span>
             </h3>
             <ul class="venue-list" role="list">
               {g.items.map((v) => (
-                <li class="venue drum drum--lg" id={v.id}>
+                <li class="venue" id={v.id} data-scene style={`--d:${g.items.indexOf(v) % 2 ? 1 : -1}`}>
                   <div class="venue__img">
                     <Picture
                       src={v.image}
@@ -58,6 +59,24 @@ const groups = VENUE_CATEGORIES.map((c) => ({ id: c, items: venues.filter((v) =>
     display: grid;
     gap: 3rem;
     margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .venue-group {
+    position: relative;
+  }
+
+  .venues__perch {
+    top: 0.2rem;
+    right: 18%;
+  }
+
+  /* Cada lugar entra desde un lateral, alternando, como una gira que avanza */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .venue {
+      --e: clamp(0, (var(--se, 1) - 0.04) / 0.36, 1);
+      opacity: calc(0.15 + var(--e) * 0.85);
+      transform: translate3d(calc((1 - var(--e)) * var(--d) * 22%), 0, 0);
+    }
   }
 
   .venue-group__title {

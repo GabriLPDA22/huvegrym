@@ -1,19 +1,41 @@
 ---
+/**
+ * Cita destacada. Al hacer scroll, las palabras llegan dispersas desde el fondo
+ * de la escena y se ordenan hasta formar la frase (ligado al scroll: --se, ver
+ * scripts/scenes.ts). La dispersión es determinista (misma en cada build).
+ */
 interface Props {
   text: string;
   author: string;
   lang: string;
 }
 const { text, author, lang } = Astro.props;
-const words = text.split(' ');
+
+// Pseudoaleatorio con semilla: posiciones estables entre builds
+let seed = 7;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const words = text.split(' ').map((w) => ({
+  w,
+  dx: ((rand() - 0.5) * 9).toFixed(2),
+  dy: ((rand() - 0.5) * 5).toFixed(2),
+  dz: (-120 - rand() * 380).toFixed(0),
+  dr: ((rand() - 0.5) * 70).toFixed(1),
+}));
 ---
 
-<section class="quote section" aria-label={author}>
+<section class="quote section" aria-label={author} data-scene>
   <figure class="container quote__inner">
-    <span class="quote__glyph" aria-hidden="true">“</span>
+    <span class="quote__glyph" aria-hidden="true">“<i class="perch quote__perch" data-perch="10 0.85" data-perch-face="1"></i></span>
     <blockquote lang={lang}>
-      <p class="quote__text" data-reveal>
-        {words.map((w, i) => <span style={`--w:${i}`}>{w} </span>)}
+      <p class="quote__text">
+        {
+          words.map(({ w, dx, dy, dz, dr }) => (
+            <span style={`--dx:${dx};--dy:${dy};--dz:${dz};--dr:${dr}`}>{w} </span>
+          ))
+        }
       </p>
     </blockquote>
     <figcaption class="quote__author" data-reveal>— {author}</figcaption>
@@ -39,9 +61,13 @@ const words = text.split(' ');
     font-family: var(--ff-serif);
     font-size: clamp(10rem, 30vw, 22rem);
     line-height: 1;
-    color: var(--gold);
-    opacity: 0.12;
+    color: rgb(201 169 110 / 0.12);
     pointer-events: none;
+  }
+
+  .quote__perch {
+    top: 0;
+    left: 64%;
   }
 
   .quote__text {
@@ -51,29 +77,26 @@ const words = text.split(' ');
     line-height: 1.12;
     letter-spacing: -0.01em;
     text-wrap: balance;
+    perspective: 900px;
   }
 
-  /* Palabra a palabra al entrar */
+  /* Las palabras se ordenan con el scroll: --q 0 dispersas → 1 en su sitio */
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .quote__text[data-reveal] {
-      opacity: 1;
-      transform: none;
-      perspective: 700px;
+    :global(.js) .quote__text {
+      --q: clamp(0, (var(--se, 1) - 0.18) / 0.55, 1);
     }
-    /* Cada palabra llega desde el fondo de la escena */
+
     :global(.js) .quote__text span {
+      --k: calc(1 - var(--q));
       display: inline-block;
       white-space: pre;
-      opacity: 0;
-      transform: translate3d(0, 0.35em, -260px) rotateX(-55deg);
-      transition:
-        opacity 0.7s linear,
-        transform 1s var(--ease-out);
-      transition-delay: calc(var(--w) * 45ms);
-    }
-    :global(.js) .quote__text:global(.is-in) span {
-      opacity: 1;
-      transform: none;
+      opacity: calc(0.08 + var(--q) * 0.92);
+      transform: translate3d(
+          calc(var(--dx) * var(--k) * 1em),
+          calc(var(--dy) * var(--k) * 1em),
+          calc(var(--dz) * var(--k) * 1px)
+        )
+        rotate(calc(var(--dr) * var(--k) * 1deg));
     }
   }
 

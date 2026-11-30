@@ -57,8 +57,8 @@ const sizesDancerP = `calc(${portraitScene} * ${FG_W_PORTRAIT})`;
 const sizesDancerL = `calc(${sceneSize(AR_LANDSCAPE)} * ${FG_W_LANDSCAPE})`;
 ---
 
-<section class="hero" data-hero aria-labelledby="hero-title">
-  <div class="hero__sticky" data-hero-sticky>
+<section class="hero" data-hero data-pin aria-labelledby="hero-title">
+  <div class="hero__sticky" data-hero-sticky data-sticky>
     <div class="hero__world hero__world--bg" data-hero-world="bg">
       <div class="hero__layer hero__layer--bg" data-hero-plate>
       <picture>
@@ -139,6 +139,10 @@ const sizesDancerL = `calc(${sceneSize(AR_LANDSCAPE)} * ${FG_W_LANDSCAPE})`;
         <span>{ui.heroTagline[lang]}</span>
       </p>
     </div>
+
+    <!-- La mariposa nace dentro de las letras y se posa sobre el logotipo -->
+    <i class="perch hero__perch hero__perch--birth" data-perch="0 0.2" data-perch-o="0" data-perch-t="0.82"></i>
+    <i class="perch hero__perch hero__perch--rest" data-perch="-8 1" data-perch-t="0.97" data-perch-face="1"></i>
 
     <div class="hero__cue" aria-hidden="true">
       <span>{ui.heroScroll[lang]}</span>
@@ -372,6 +376,18 @@ const sizesDancerL = `calc(${sceneSize(AR_LANDSCAPE)} * ${FG_W_LANDSCAPE})`;
     color: var(--gold);
     opacity: var(--c);
     translate: 0 calc(1.5rem * (1 - var(--c)));
+  }
+
+  /* Perchas de la mariposa (scripts/scenes.ts): centro del logotipo final y
+     borde superior de su extremo derecho */
+  .hero__perch--birth {
+    left: 50%;
+    top: var(--final-y);
+  }
+
+  .hero__perch--rest {
+    left: calc(50% + min(var(--logo-w) * 1vw, 1180px) * 0.36);
+    top: calc(var(--final-y) - min(var(--logo-w) * 1vw, 1180px) * 0.15);
   }
 
   .hero__cue {
