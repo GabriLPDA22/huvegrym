@@ -1,11 +1,12 @@
 ---
 /**
- * La mariposa del logotipo (Borboleta) como hilo conductor de la home.
+ * El dibujo a lápiz del logotipo (original, hecho a mano) como hilo conductor
+ * de la home. Se respeta tal cual: mismo trazo y textura de grafito.
  *
- * Capa fija y decorativa (aria-hidden). scripts/scenes.ts la mueve entre las
+ * Capa fija y decorativa (aria-hidden). scripts/scenes.ts lo mueve entre las
  * perchas ([data-perch]) de cada acto. Las alas y el cuerpo son la MISMA imagen
- * recortada con clip-path (una sola descarga): las alas giran en 3D sobre la
- * línea del cuerpo y aletean con una animación del compositor.
+ * recortada con clip-path (una sola descarga); en vuelo las alas se mecen unos
+ * grados sobre la línea del cuerpo, sin deformar el dibujo.
  *
  * La imagen no se pide hasta después de la carga (data-srcset), así que no
  * compite con el LCP. Con movimiento reducido no se muestra.
@@ -61,6 +62,12 @@ const sizes = 'clamp(4.25rem, 2.6rem + 7vw, 8.5rem)';
   .flight__bob {
     position: relative;
     aspect-ratio: 406 / 539;
+    /* El original está recortado por arriba (puntas de las alas) y por la
+       derecha (cola): se difumina como un trazo de lápiz que se pierde */
+    -webkit-mask-image: linear-gradient(transparent, #000 16%), linear-gradient(90deg, #000 76%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(transparent, #000 16%), linear-gradient(90deg, #000 76%, transparent);
+    mask-composite: intersect;
     translate: -52% -66%;
     perspective: 26rem;
     transform-style: preserve-3d;
@@ -72,7 +79,7 @@ const sizes = 'clamp(4.25rem, 2.6rem + 7vw, 8.5rem)';
     inset: 0;
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 0.35rem 0.6rem rgb(0 0 0 / 0.45));
+    filter: drop-shadow(0 0.3rem 0.5rem rgb(0 0 0 / 0.5));
   }
 
   /* Alas: todo lo que queda por encima de la línea del cuerpo */

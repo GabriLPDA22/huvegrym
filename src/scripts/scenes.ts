@@ -219,7 +219,7 @@ export function initScenes() {
 
     // Aleteo: rápido en vuelo, lento posada. updatePlaybackRate no reinicia la
     // animación (sin saltos) y la animación corre en el compositor.
-    const rate = flying > 0.25 ? 1 : 0.14;
+    const rate = flying > 0.25 ? 1 : 0.18;
     if (flap && rate !== flapRate) {
       flapRate = rate;
       flap.updatePlaybackRate(rate);
@@ -284,11 +284,12 @@ export function initScenes() {
       ready = true;
       flap = wings.animate(
         [
-          { transform: 'rotate3d(0.875, 0.484, 0, 0deg)' },
-          { transform: 'rotate3d(0.875, 0.484, 0, 72deg)' },
-          { transform: 'rotate3d(0.875, 0.484, 0, 0deg)' },
+          { transform: 'rotate3d(0.875, 0.484, 0, -4deg)' },
+          { transform: 'rotate3d(0.875, 0.484, 0, 18deg)' },
+          { transform: 'rotate3d(0.875, 0.484, 0, -4deg)' },
         ],
-        { duration: 300, iterations: Infinity, easing: 'ease-in-out' },
+        // Batido corto y suave: el dibujo se mueve sin deformarse
+        { duration: 520, iterations: Infinity, easing: 'ease-in-out' },
       );
       flapRate = 1;
       flight.classList.add('is-ready');
