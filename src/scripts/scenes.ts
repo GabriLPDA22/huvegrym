@@ -7,7 +7,8 @@
  *       --sp  progreso del tramo fijado (sticky): 0 al fijarse → 1 al soltarse
  *       --se  entrada: 0 con el borde superior abajo del todo → 1 arriba del todo
  *       --sv  recorrido completo: 0 al asomar → 1 al salir por arriba
- *  2. Mueve la mariposa (capa fija) entre «perchas» repartidas por la página.
+ *  2. Mueve el dibujo del logo (capa fija) por una curva continua que pasa por
+ *     las «perchas» repartidas por la página.
  *
  * Las secciones fijadas son `position: sticky` (CSS): el layout no depende de este
  * script. Solo se leen rectángulos (getBoundingClientRect) y se escriben estilos en
@@ -22,14 +23,13 @@
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (e0: number, e1: number, x: number) => {
-  const t = clamp01((x - e0) / (e1 - e0));
-  return t * t * (3 - 2 * t);
-};
 
 interface Perch {
   el: HTMLElement;
   at: number;
+  /** Posición en pantalla al llegar */
+  x: number;
+  y: number;
   r: number;
   s: number;
   o: number;
@@ -95,6 +95,10 @@ export function initScenes() {
   };
 
   // ---------------------------------------------------------------- Mariposa
+  // Trayectoria: UNA curva continua (Catmull-Rom centrípeta) que pasa por todas
+  // las perchas, en coordenadas de pantalla, parametrizada por el scroll. Sin
+  // paradas ni tramos independientes: un solo trazo. Cada percha aporta el punto
+  // de la pantalla donde está su marca en el momento de llegar.
   const body = flight?.querySelector<HTMLElement>('[data-flight-body]');
   const turn = flight?.querySelector<HTMLElement>('[data-flight-turn]');
   const wings = flight?.querySelector<HTMLElement>('[data-flight-wings]');
@@ -103,10 +107,62 @@ export function initScenes() {
   let flap: Animation | undefined;
   let flapRate = 0;
   let ready = false;
-  // Estado suavizado (la mariposa va un pelín por detrás del scroll: vuela, no
-  // está pegada a la página)
-  const cur = { x: 0, y: 0, r: 0, s: 1, o: 0, face: -1 };
+  // Scroll suavizado: con la rueda del ratón el scroll llega a saltos; la curva
+  // se evalúa en este valor para que el trazo sea continuo.
+  let sm = 0;
+  const cur = { x: 0, y: 0, r: 0, s: 1, o: 0, face: -1, faceTarget: -1 };
   let placed = false;
+
+  // Medidas de cada percha relativas a su sección. Las secciones con
+  // content-visibility vuelven a «dormirse» al salir de pantalla, así que cada
+  // percha se mide una vez, cuando su sección se acerca (ver perchIO), y se
+  // guarda. Así nunca se fuerza el layout de toda la página de golpe.
+  interface Rel {
+    off: number; // distancia desde el inicio de la sección (llegada o marca)
+    x: number;
+    y: number | null; // null: percha normal (llega a la altura vy de la pantalla)
+    hidden: boolean;
+  }
+  const cache = new Map<HTMLElement, Rel>();
+  // Contenedores con content-visibility: auto (ver global.css)
+  const SKIPPABLE = '.page-home main > section, .ribbon';
+  const canCheck = 'checkVisibility' in Element.prototype;
+  const secOf = (el: HTMLElement) => el.closest<HTMLElement>(SKIPPABLE);
+  const isSkipped = (el: HTMLElement) =>
+    canCheck && !!secOf(el) && !el.checkVisibility({ contentVisibilityAuto: true });
+
+  const measureOne = (el: HTMLElement, sy: number) => {
+    const sec = secOf(el);
+    // Una sección dormida no tiene layout (sus perchas medirían 0): se despierta
+    // solo durante la medida. Es una sección, no la página, y ocurre mientras
+    // aún está a una o dos pantallas de distancia.
+    const asleep = !!sec && isSkipped(el);
+    if (asleep) sec.style.contentVisibility = 'visible';
+    try {
+      measureRaw(el, sec, sy);
+    } finally {
+      if (asleep) sec.style.contentVisibility = '';
+    }
+  };
+
+  const measureRaw = (el: HTMLElement, sec: HTMLElement | null, sy: number) => {
+    const base = sec ? sec.getBoundingClientRect().top + sy : 0;
+    if (el.getClientRects().length === 0) {
+      cache.set(el, { off: 0, x: 0, y: null, hidden: true }); // oculta en este tamaño
+      return;
+    }
+    const mr = el.getBoundingClientRect();
+    const pin = el.closest<HTMLElement>('[data-pin]');
+    const t = el.dataset.perchT;
+    if (pin && t !== undefined && isPinned(pin)) {
+      // Escena fijada: la marca no se mueve mientras dura la fijación
+      const pr = pin.getBoundingClientRect();
+      const st = pin.querySelector<HTMLElement>('[data-sticky]')!.getBoundingClientRect();
+      cache.set(el, { off: pr.top + sy + (pr.height - vh) * Number(t) - base, x: mr.left, y: mr.top - st.top, hidden: false });
+    } else {
+      cache.set(el, { off: mr.top + sy - base, x: mr.left, y: null, hidden: false });
+    }
+  };
 
   const measure = () => {
     vw = innerWidth;
@@ -115,120 +171,183 @@ export function initScenes() {
     const sy = scrollY;
     const max = document.documentElement.scrollHeight - vh;
     perches = markers
-      .map((el) => {
+      .map((el): Perch | null => {
         const [r = 0, s = 1] = (el.dataset.perch ?? '').split(' ').map(Number);
-        const pin = el.closest<HTMLElement>('[data-pin]');
         const t = el.dataset.perchT;
         const vy = Number(el.dataset.perchVy ?? 0.42);
-        let at: number;
-        if (isSkipped(el)) {
-          // Sección aún sin maquetar (content-visibility): se estima con su caja
-          // en vez de forzar su layout. Se afina cuando se renderiza (ver abajo).
-          const sec = el.closest<HTMLElement>(SKIPPABLE)!.getBoundingClientRect();
-          at = sec.top + sy + sec.height * (t !== undefined ? Number(t) : 0.4) - vh * vy;
-        } else if (el.getClientRects().length === 0) {
-          return null; // oculta en este tamaño de pantalla
-        } else if (pin && t !== undefined && isPinned(pin)) {
-          const pr = pin.getBoundingClientRect();
-          at = pr.top + sy + (pr.height - vh) * Number(t);
-        } else {
-          at = el.getBoundingClientRect().top + sy - vh * vy;
+        const sec = secOf(el);
+        // Fuera de las secciones (footer) la posición depende de todo lo de
+        // arriba: se mide siempre (no está en content-visibility, es barato)
+        if (!sec) cache.delete(el);
+        let rel = cache.get(el);
+        if (!rel && !isSkipped(el)) {
+          measureOne(el, sy);
+          rel = cache.get(el);
         }
-        return {
-          el,
-          at: Math.min(Math.max(at, 0), max),
-          r,
-          s,
-          o: Number(el.dataset.perchO ?? 1),
-          face: Number(el.dataset.perchFace ?? 0),
-        };
+        const secRect = sec?.getBoundingClientRect();
+        const base = secRect ? secRect.top + sy : 0;
+        let at: number;
+        let x: number;
+        let y: number;
+        if (rel) {
+          if (rel.hidden) return null;
+          at = rel.y === null ? base + rel.off - vh * vy : base + rel.off;
+          at = Math.min(Math.max(at, 0), max);
+          x = rel.x;
+          y = rel.y ?? base + rel.off - at;
+        } else {
+          // Aún sin medir: estimación con la caja de la sección
+          at = base + (secRect?.height ?? 0) * (t !== undefined ? Number(t) : 0.4) - vh * vy;
+          at = Math.min(Math.max(at, 0), max);
+          x = vw * 0.6;
+          y = vh * vy;
+        }
+        return { el, at, x, y, r, s, o: Number(el.dataset.perchO ?? 1), face: Number(el.dataset.perchFace ?? 0) };
       })
       .filter((p): p is Perch => p !== null)
       .sort((a, b) => a.at - b.at);
     request();
   };
 
-  // Contenedores con content-visibility: auto (ver global.css)
-  const SKIPPABLE = '.page-home main > section, .ribbon';
-  const canCheck = 'checkVisibility' in Element.prototype;
-  const isSkipped = (el: HTMLElement) =>
-    canCheck && !!el.closest(SKIPPABLE) && !el.checkVisibility({ contentVisibilityAuto: true });
+  // Mide las perchas de una sección cuando está a menos de dos pantallas
+  const perchIO = new IntersectionObserver(
+    (entries) => {
+      if (!ready) return;
+      let changed = false;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        for (const el of markers) {
+          if (secOf(el) === e.target && !cache.has(el)) {
+            measureOne(el, scrollY);
+            changed = true;
+          }
+        }
+      }
+      if (changed) measure();
+    },
+    { rootMargin: '200% 0px 200% 0px' },
+  );
+  const observePerches = () => {
+    perchIO.disconnect();
+    new Set(markers.map(secOf).filter((x): x is HTMLElement => !!x)).forEach((sec) => perchIO.observe(sec));
+  };
 
   const isPinned = (pin: HTMLElement) => {
     const sticky = pin.querySelector<HTMLElement>('[data-sticky]');
     return !!sticky && getComputedStyle(sticky).position === 'sticky';
   };
 
+  /** Punto de la curva en el tramo i (entre perchas i e i+1), u ∈ [0,1]. */
+  const point = (i: number, u: number): [number, number] => {
+    const n = perches.length;
+    const P = (k: number): [number, number] => {
+      // Extremos reflejados para que la curva empiece y acabe sin tirones
+      if (k < 0) {
+        const a = perches[0]!;
+        const b = perches[Math.min(1, n - 1)]!;
+        return [2 * a.x - b.x, 2 * a.y - b.y];
+      }
+      if (k >= n) {
+        const a = perches[n - 1]!;
+        const b = perches[Math.max(n - 2, 0)]!;
+        return [2 * a.x - b.x, 2 * a.y - b.y];
+      }
+      return [perches[k]!.x, perches[k]!.y];
+    };
+    const p0 = P(i - 1);
+    const p1 = P(i);
+    const p2 = P(i + 1);
+    const p3 = P(i + 2);
+    // Catmull-Rom centrípeta (alfa 0,5): sin bucles ni picos entre puntos cercanos
+    const d = (a: [number, number], b: [number, number]) =>
+      Math.max(Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])), 1e-3);
+    const t0 = 0;
+    const t1 = t0 + d(p0, p1);
+    const t2 = t1 + d(p1, p2);
+    const t3 = t2 + d(p2, p3);
+    const t = t1 + (t2 - t1) * u;
+    const mix = (a: [number, number], b: [number, number], ta: number, tb: number): [number, number] => {
+      const k = (t - ta) / (tb - ta);
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    };
+    const a1 = mix(p0, p1, t0, t1);
+    const a2 = mix(p1, p2, t1, t2);
+    const a3 = mix(p2, p3, t2, t3);
+    const b1 = mix(a1, a2, t0, t2);
+    const b2 = mix(a2, a3, t1, t3);
+    return mix(b1, b2, t1, t2);
+  };
+
   const updateFlight = (dt: number) => {
     if (!ready || !body || !turn || perches.length === 0) return false;
-    const s = scrollY;
-    let i = perches.findIndex((p) => p.at > s) - 1;
-    if (i === -2) i = perches.length - 1; // pasada la última
-    const a = perches[Math.max(i, 0)]!;
-    const b = perches[Math.min(i + 1, perches.length - 1)]!;
-    const t = i < 0 || a === b ? (i < 0 ? 0 : 1) : (s - a.at) / (b.at - a.at);
-    // Se queda posada al principio y al final de cada tramo; vuela en medio
-    const u = a === b ? 0 : smooth(0.16, 0.84, t);
-    const flying = Math.sin(Math.PI * u);
+    const target = scrollY;
+    if (!placed) sm = target;
+    sm += (target - sm) * (1 - Math.exp(-dt / 110));
+    if (Math.abs(target - sm) < 0.3) sm = target;
 
-    const ra = a.el.getBoundingClientRect();
-    const rb = b === a ? ra : b.el.getBoundingClientRect();
-    const ax = ra.left;
-    const ay = ra.top;
-    const bx = rb.left;
-    const by = rb.top;
-    const dx = bx - ax;
-    const dy = by - ay;
-    const dist = Math.hypot(dx, dy) || 1;
-    // Curva: el punto de control se sale de la recta, alternando de lado
-    const side = i % 2 === 0 ? 1 : -1;
-    const arc = Math.min(dist * 0.32, vw * 0.3) * side;
-    const cx = (ax + bx) / 2 + (-dy / dist) * arc;
-    const cy = (ay + by) / 2 + (dx / dist) * arc;
-    const k = 1 - u;
-    const tx = k * k * ax + 2 * k * u * cx + u * u * bx;
-    const ty = k * k * ay + 2 * k * u * cy + u * u * by;
-    // Dirección de vuelo (derivada de la curva)
-    const vx = 2 * k * (cx - ax) + 2 * u * (bx - cx);
-    const vy = 2 * k * (cy - ay) + 2 * u * (by - cy);
-    const speed = Math.hypot(vx, vy) || 1;
+    const n = perches.length;
+    let i = perches.findIndex((p) => p.at > sm) - 1;
+    if (i === -2) i = n - 1; // pasada la última
+    let u: number;
+    if (i < 0) {
+      i = 0;
+      u = 0;
+    } else if (i >= n - 1) {
+      i = Math.max(n - 2, 0);
+      u = n > 1 ? 1 : 0;
+    } else {
+      u = (sm - perches[i]!.at) / (perches[i + 1]!.at - perches[i]!.at);
+    }
+    const a = perches[i]!;
+    const b = perches[Math.min(i + 1, n - 1)]!;
+    const [tx, ty] = n > 1 ? point(i, u) : [a.x, a.y];
+    // Dirección del trazo (diferencia finita sobre la misma curva)
+    const [nx, ny] = n > 1 ? point(i, Math.min(u + 0.02, 1)) : [tx, ty];
+    const [px, py] = n > 1 ? point(i, Math.max(u - 0.02, 0)) : [tx, ty];
+    const vx = nx - px;
+    const vy = ny - py;
+    const speed = Math.hypot(vx, vy);
 
-    const faceTarget =
-      flying > 0.08 && Math.abs(vx) > speed * 0.15
-        ? Math.sign(vx)
-        : (u < 0.5 ? a.face : b.face) || cur.face;
-    const climb = -vy / speed; // >0 subiendo
-    const kk = 1 - Math.exp(-dt / 70);
-    const kf = 1 - Math.exp(-dt / 160);
+    // Mira hacia donde avanza; con histéresis para no girar por nada
+    if (speed > 2 && Math.abs(vx) > speed * 0.3) cur.faceTarget = Math.sign(vx);
+    else if (!placed && (a.face || b.face)) cur.faceTarget = a.face || b.face;
 
+    const kp = 1 - Math.exp(-dt / 60);
+    const kf = 1 - Math.exp(-dt / 240);
     if (!placed) {
-      Object.assign(cur, { x: tx, y: ty, s: lerp(a.s, b.s, u), o: lerp(a.o, b.o, u), face: faceTarget });
+      Object.assign(cur, { x: tx, y: ty, s: lerp(a.s, b.s, u), o: lerp(a.o, b.o, u), face: cur.faceTarget });
       placed = true;
     }
-    cur.x += (tx - cur.x) * kk;
-    cur.y += (ty - cur.y) * kk;
-    cur.face += (faceTarget - cur.face) * kf;
-    const tilt = climb * 24 * flying * -cur.face;
-    cur.r += (lerp(a.r, b.r, u) + tilt - cur.r) * kk;
-    cur.s += (lerp(a.s, b.s, u) * (1 + 0.08 * flying) - cur.s) * kk;
-    cur.o += (lerp(a.o, b.o, u) - cur.o) * kk;
+    const prevX = cur.x;
+    const prevY = cur.y;
+    cur.x += (tx - cur.x) * kp;
+    cur.y += (ty - cur.y) * kp;
+    cur.face += (cur.faceTarget - cur.face) * kf;
+    // Se inclina al subir o bajar, sin pasarse
+    const climb = speed > 2 ? -vy / speed : 0;
+    const tilt = climb * 16 * -cur.face;
+    cur.r += (lerp(a.r, b.r, u) + tilt - cur.r) * kp;
+    cur.s += (lerp(a.s, b.s, u) - cur.s) * kp;
+    cur.o += (lerp(a.o, b.o, u) - cur.o) * kp;
 
     body.style.transform = `translate3d(${cur.x.toFixed(1)}px,${cur.y.toFixed(1)}px,0) rotate(${cur.r.toFixed(2)}deg) scale(${cur.s.toFixed(3)})`;
     body.style.opacity = cur.o.toFixed(3);
     turn.style.transform = `rotateY(${(((cur.face + 1) / 2) * 180).toFixed(1)}deg)`;
 
-    // Aleteo: rápido en vuelo, lento posada. updatePlaybackRate no reinicia la
-    // animación (sin saltos) y la animación corre en el compositor.
-    const rate = flying > 0.25 ? 1 : 0.18;
+    // Aleteo según la velocidad real en pantalla. updatePlaybackRate no reinicia
+    // la animación (sin saltos) y la animación corre en el compositor.
+    const moved = Math.hypot(cur.x - prevX, cur.y - prevY) / Math.max(dt, 1);
+    const rate = moved > 0.12 ? 1 : moved < 0.04 ? 0.22 : flapRate || 0.22;
     if (flap && rate !== flapRate) {
       flapRate = rate;
       flap.updatePlaybackRate(rate);
     }
 
     return (
+      sm !== target ||
       Math.abs(tx - cur.x) > 0.3 ||
       Math.abs(ty - cur.y) > 0.3 ||
-      Math.abs(faceTarget - cur.face) > 0.01 ||
+      Math.abs(cur.faceTarget - cur.face) > 0.01 ||
       Math.abs(lerp(a.o, b.o, u) - cur.o) > 0.005
     );
   };
@@ -251,7 +370,14 @@ export function initScenes() {
   let resizeT = 0;
   addEventListener('resize', () => {
     clearTimeout(resizeT);
-    resizeT = window.setTimeout(measure, 120);
+    resizeT = window.setTimeout(() => {
+      // Cambia la geometría: las medidas guardadas ya no valen
+      if (innerWidth !== vw || innerHeight !== vh) {
+        cache.clear();
+        if (ready) observePerches();
+      }
+      measure();
+    }, 120);
   });
 
   // Accesibilidad: en las pistas horizontales, al llegar con el teclado a un
@@ -294,15 +420,13 @@ export function initScenes() {
       flapRate = 1;
       flight.classList.add('is-ready');
       measure();
+      observePerches();
       // Las secciones con content-visibility y las imágenes diferidas cambian la
-      // altura del documento: se recalculan las perchas.
-      const remeasure = () => {
+      // altura del documento: se recalculan las llegadas (sin volver a medir).
+      new ResizeObserver(() => {
         clearTimeout(resizeT);
         resizeT = window.setTimeout(measure, 120);
-      };
-      new ResizeObserver(remeasure).observe(document.body);
-      // Una sección pasa a renderizarse: ya se puede medir su percha exacta
-      document.addEventListener('contentvisibilityautostatechange', remeasure, true);
+      }).observe(document.body);
     };
     if (first && !first.complete) first.addEventListener('load', go, { once: true });
     else go();
