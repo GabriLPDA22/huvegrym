@@ -417,7 +417,9 @@ ol[role='list'] {
   opacity: 0.8;
 }
 
-.photo-credit:hover {
+/* Solo los créditos con enlace (Instagram) reaccionan al ratón; los que llevan
+   solo el nombre (p. ej. Carlos Grimalt) son texto. */
+a.photo-credit:hover {
   color: var(--ink);
   background: var(--gold);
   border-color: var(--gold);
