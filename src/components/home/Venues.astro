@@ -34,7 +34,7 @@ const groups = VENUE_CATEGORIES.map((c) => ({ id: c, items: venues.filter((v) =>
                       formats={['avif']}
                       fallbackFormat="webp"
                       widths={[160, 320, 480, 720]}
-                      sizes="(min-width: 64em) 28vw, 6.5rem"
+                      sizes="(min-width: 64em) 18vw, 6.5rem"
                       alt={v.city ? `${v.name}, ${v.city}` : v.name}
                       loading="lazy"
                     />
@@ -128,17 +128,46 @@ const groups = VENUE_CATEGORIES.map((c) => ({ id: c, items: venues.filter((v) =>
     }
   }
 
+  /* Escritorio: una fila por categoría (nombre a la izquierda, lugares en línea).
+     Con columnas por categoría, las de distinto tamaño dejaban lugares sueltos. */
   @media (min-width: 64em) {
     .venues__groups {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .venue-group {
+      display: grid;
+      grid-template-columns: minmax(10rem, 15rem) 1fr;
       gap: clamp(1.5rem, 3vw, 3rem);
-      align-items: start;
+      padding-block: clamp(2rem, 3vw, 2.75rem);
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .venue-group:last-child {
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .venue-group__title {
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.4rem;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .venue-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem clamp(1rem, 2vw, 1.75rem);
     }
 
     .venue {
       grid-template-columns: 1fr;
-      gap: 1rem;
-      padding-block: 1.5rem;
+      align-items: start;
+      align-content: start;
+      gap: 0.9rem;
+      padding-block: 0;
+      border-bottom: 0;
     }
 
     .venue__img {
