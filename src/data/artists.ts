@@ -25,6 +25,8 @@ export interface Project {
   title: string;
   /** Creador, compañía, cadena… */
   credit?: string;
+  /** Web oficial del creador o la compañía */
+  creditUrl?: string;
   note?: Localized;
   award?: Localized;
 }
@@ -104,7 +106,7 @@ export const artists: Artist[] = [
         credit: 'Cecilia Vincent',
         award: { es: 'Premio Madroño', en: 'Madroño Award' },
       },
-      { type: { es: 'Danza', en: 'Dance' }, title: 'El Cascanueces', credit: 'LaMov' },
+      { type: { es: 'Danza', en: 'Dance' }, title: 'El Cascanueces', credit: 'LaMov', creditUrl: 'https://www.lamov.es/' },
       { type: { es: 'Danza', en: 'Dance' }, title: 'Don Quijote en Nueva York', credit: 'Elephant in the Black Box' },
       { type: { es: 'Danza', en: 'Dance' }, title: 'Cell White', credit: 'Jean Philippe Dury' },
       {

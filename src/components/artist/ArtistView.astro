@@ -197,7 +197,15 @@ const groups = a.projects.reduce<{ label: string; items: typeof a.projects }[]>(
                     <li class="credit">
                       <span class="credit__title">{it.title}</span>
                       {(it.credit || it.note) && (
-                        <span class="credit__by">{[it.credit, it.note?.[lang]].filter(Boolean).join(' · ')}</span>
+                        <span class="credit__by">
+                          {it.credit && it.creditUrl ? (
+                            <a href={it.creditUrl} target="_blank" rel="noopener">{it.credit}</a>
+                          ) : (
+                            it.credit
+                          )}
+                          {it.credit && it.note && ' · '}
+                          {it.note?.[lang]}
+                        </span>
                       )}
                       {it.award && (
                         <span class="credit__award">
@@ -574,6 +582,17 @@ const groups = a.projects.reduce<{ label: string; items: typeof a.projects }[]>(
   .credit__by {
     font-size: var(--fs-sm);
     color: var(--bone-dim);
+  }
+
+  .credit__by a {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 0.2em;
+    transition: color 0.3s;
+  }
+
+  .credit__by a:hover {
+    color: var(--gold);
   }
 
   .credit__award {

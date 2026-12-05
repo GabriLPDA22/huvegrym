@@ -47,6 +47,7 @@ export interface CastMember {
   artistSlug?: string;
   /** Solo para artistas invitados (sin página propia) */
   portrait?: ImageMetadata;
+  /** Admite enlaces <a> a compañías y creadores */
   bio?: Localized;
 }
 
@@ -145,8 +146,8 @@ export const pieces: Piece[] = [
         role: { es: 'Coreografía e interpretación · artista invitada', en: 'Choreography and performance · guest artist' },
         portrait: lauraImg,
         bio: {
-          es: 'Bailarina y creadora zaragozana formada en el Conservatorio Profesional de Zaragoza y en el Conservatorio Superior de Danza María de Ávila (CSDMA). Ha formado parte de LaMov, del Nordharzer Städtebundtheater (Alemania), de Dantzaz Konpainia y de Valencia Dancing Forward, y ha trabajado con creadores como Blanca Li, Daniel Abreu o Antonio Ruz.',
-          en: 'Dancer and creator from Zaragoza, trained at the Zaragoza Professional Conservatory and the María de Ávila Superior Conservatory of Dance (CSDMA). She has been part of LaMov, the Nordharzer Städtebundtheater (Germany), Dantzaz Konpainia and Valencia Dancing Forward, and has worked with creators such as Blanca Li, Daniel Abreu and Antonio Ruz.',
+          es: 'Bailarina y creadora zaragozana formada en el Conservatorio Profesional de Zaragoza y en el Conservatorio Superior de Danza María de Ávila (CSDMA). Ha formado parte de <a href="https://www.lamov.es/" target="_blank" rel="noopener">LaMov</a>, del <a href="https://www.harztheater.de/" target="_blank" rel="noopener">Nordharzer Städtebundtheater</a> (Alemania), de <a href="https://www.dantzaz.net/" target="_blank" rel="noopener">Dantzaz Konpainia</a> y de <a href="https://valenciadancingforward.com/" target="_blank" rel="noopener">Valencia Dancing Forward</a>, y ha trabajado con creadores como <a href="https://www.blancali.com/" target="_blank" rel="noopener">Blanca Li</a>, <a href="https://www.danielabreu.com/" target="_blank" rel="noopener">Daniel Abreu</a> o <a href="https://www.antonioruz.com/" target="_blank" rel="noopener">Antonio Ruz</a>.',
+          en: 'Dancer and creator from Zaragoza, trained at the Zaragoza Professional Conservatory and the María de Ávila Superior Conservatory of Dance (CSDMA). She has been part of <a href="https://www.lamov.es/" target="_blank" rel="noopener">LaMov</a>, the <a href="https://www.harztheater.de/" target="_blank" rel="noopener">Nordharzer Städtebundtheater</a> (Germany), <a href="https://www.dantzaz.net/" target="_blank" rel="noopener">Dantzaz Konpainia</a> and <a href="https://valenciadancingforward.com/" target="_blank" rel="noopener">Valencia Dancing Forward</a>, and has worked with creators such as <a href="https://www.blancali.com/" target="_blank" rel="noopener">Blanca Li</a>, <a href="https://www.danielabreu.com/" target="_blank" rel="noopener">Daniel Abreu</a> and <a href="https://www.antonioruz.com/" target="_blank" rel="noopener">Antonio Ruz</a>.',
         },
       },
       {
