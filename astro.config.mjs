@@ -2,7 +2,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://huvegrym.com',
+  site: 'https://huvegrym.es',
   trailingSlash: 'always',
   build: {
     format: 'directory',

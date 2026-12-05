@@ -116,9 +116,9 @@ en `src/data/*.ts`. Se muestran como píldora enlazada a su Instagram.
 
 ## Google Search Console y Analytics
 
-1. **Search Console (imprescindible para el SEO):** alta de la propiedad de dominio `huvegrym.com`
+1. **Search Console (imprescindible para el SEO):** alta de la propiedad de dominio `huvegrym.es`
    verificando por DNS (registro TXT). Alternativa: poner el token en `PUBLIC_GSC_VERIFICATION`.
-   Después, enviar `https://huvegrym.com/sitemap.xml` en *Sitemaps*.
+   Después, enviar `https://huvegrym.es/sitemap.xml` en *Sitemaps*.
 2. **Google Analytics 4 (opcional):** crear la propiedad, copiar el ID de medición (`G-XXXXXXXXXX`)
    y definirlo en `PUBLIC_GA_ID` (ver `.env.example`) antes de hacer el build.
    - Se muestra un aviso de cookies conforme a RGPD/LSSI («Rechazar» con el mismo peso que «Aceptar»).

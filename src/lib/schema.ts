@@ -15,7 +15,9 @@ const personId = (a: Artist) => `${abs(routes.artist(a.slug).es)}#person`;
 
 export function organizationSchema(lang: Lang, description: string): JsonLd {
   return {
-    '@type': 'DanceGroup',
+    // DanceGroup ya es un Organization en schema.org, pero muchos lectores
+    // (agentes, validadores) solo reconocen el tipo genérico: declaramos ambos.
+    '@type': ['Organization', 'DanceGroup'],
     '@id': ORG_ID,
     name: site.name,
     alternateName: site.alternateNames,
@@ -24,6 +26,18 @@ export function organizationSchema(lang: Lang, description: string): JsonLd {
     image: abs('/og/huvegrym.jpg'),
     description,
     email: site.email,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Zaragoza',
+      addressRegion: 'Aragón',
+      addressCountry: 'ES',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: lang === 'es' ? 'Contratación y programación' : 'Booking',
+      email: site.email,
+      availableLanguage: ['es', 'en'],
+    },
     genre: site.genre[lang],
     areaServed: site.areaServed,
     sameAs: [site.instagram.url],

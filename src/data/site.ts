@@ -3,7 +3,7 @@ import type { Localized } from '@/i18n/config';
 export const site = {
   name: 'Huvegrym',
   alternateNames: ['Huvegrym Borboleta Danza', 'Fragmentos de Eternidad'],
-  url: 'https://huvegrym.com',
+  url: 'https://huvegrym.es',
   email: 'huvegrym@gmail.com',
   instagram: {
     url: 'https://www.instagram.com/huvegrym/',
@@ -22,8 +22,8 @@ export const seo = {
       en: 'Huvegrym | Contemporary dance by Vega & Hugo Grimalt',
     },
     description: {
-      es: 'Compañía de danza contemporánea de los hermanos Vega y Hugo Grimalt Arnal (Zaragoza · Madrid). Danza-teatro, humor y emoción: Cibanal y Pas de Trois.',
-      en: 'Contemporary dance company of siblings Vega and Hugo Grimalt Arnal (Zaragoza · Madrid). Dance-theatre, humour and emotion: Cibanal and Pas de Trois.',
+      es: 'Compañía de danza contemporánea de los hermanos Vega y Hugo Grimalt Arnal (Zaragoza · Madrid). Danza-teatro, humor y emoción: SOÑO, Cibanal y Pas de Trois.',
+      en: 'Contemporary dance company of siblings Vega and Hugo Grimalt Arnal (Zaragoza · Madrid). Dance-theatre, humour and emotion: SOÑO, Cibanal and Pas de Trois.',
     },
     ogImage: '/og/huvegrym.jpg',
   },
