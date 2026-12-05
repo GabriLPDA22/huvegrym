@@ -29,7 +29,7 @@ export const venues: Venue[] = [
   { id: 'ifema', name: 'IFEMA (Aula)', city: 'Madrid', category: 'no-convencional', image: ifema },
   { id: 'museo-gargallo', name: 'Museo Pablo Gargallo', city: 'Zaragoza', category: 'no-convencional', image: museoGargallo },
   { id: 'museo-serrano', name: 'Museo Pablo Serrano', city: 'Zaragoza', category: 'no-convencional', image: museoSerrano },
-  { id: 'auditorio-xior', name: 'Auditorio Xior', category: 'no-convencional', image: auditorioXior },
+  { id: 'auditorio-xior', name: 'Auditorio Xior', city: 'Zaragoza', category: 'no-convencional', image: auditorioXior },
   { id: 'villafranca', name: 'Villafranca de Ebro', city: 'Zaragoza', category: 'urbano', image: villafranca },
   { id: 'villanueva', name: 'Villanueva de Gállego', city: 'Zaragoza', category: 'urbano', image: villanueva },
 ];
