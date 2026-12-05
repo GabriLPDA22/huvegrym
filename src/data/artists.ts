@@ -265,7 +265,7 @@ export const artists: Artist[] = [
         detail: { es: 'Danza clásica y contemporánea', en: 'Classical and contemporary dance' },
       },
     ],
-    companies: ['Huvegrym', 'Teatro Borboleta'],
+    companies: ['Huvegrym'],
     creatorsTitle: { es: 'Artistas con los que se ha formado', en: 'Artists she has trained with' },
     creators: ['Jorge Crecis', 'Sharon Fridman', 'Lucio Baglivo', 'Paula Sánchez', 'Mercedes Pedroche', 'Marko Fonseca'],
     portrait: {
