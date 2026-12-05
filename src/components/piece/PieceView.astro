@@ -194,7 +194,7 @@ const facts = [
                     )}
                     <h3 class="p-cast__name">{href ? <a href={href}>{c.name}</a> : c.name}</h3>
                     <p class="p-cast__role">{c.role[lang]}</p>
-                    {c.bio && <p class="p-cast__bio" set:html={c.bio[lang]} />}
+                    {c.bio && <p class="p-cast__bio text-links" set:html={c.bio[lang]} />}
                     {href && (
                       <a class="link-arrow p-cast__more" href={href} aria-hidden="true" tabindex="-1">
                         {ui.viewPortfolio[lang]}
@@ -625,19 +625,6 @@ const facts = [
     margin-top: 1rem;
     font-size: var(--fs-sm);
     color: var(--bone-dim);
-  }
-
-  /* Enlaces a compañías y creadores dentro de la bio */
-  .p-cast__bio :global(a) {
-    color: var(--bone);
-    text-decoration: underline;
-    text-decoration-color: var(--gold);
-    text-underline-offset: 0.2em;
-    transition: color 0.3s;
-  }
-
-  .p-cast__bio :global(a:hover) {
-    color: var(--gold);
   }
 
   .p-cast__more {

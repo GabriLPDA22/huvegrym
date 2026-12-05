@@ -437,6 +437,32 @@ a.photo-credit:hover {
   color: var(--bone-dim);
 }
 
+/* Enlaces externos dentro de un texto (compañías, creadores): dorados,
+   subrayados y con ↗ para indicar que abren otra web */
+.text-links a {
+  color: var(--gold-2);
+  text-decoration: underline;
+  text-decoration-color: rgb(226 199 148 / 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition:
+    color 0.3s,
+    text-decoration-color 0.3s;
+}
+
+.text-links a[target='_blank']::after {
+  content: '↗';
+  display: inline-block;
+  margin-left: 0.15em;
+  font-size: 0.8em;
+  text-decoration: none;
+}
+
+.text-links a:hover {
+  color: var(--bone);
+  text-decoration-color: currentColor;
+}
+
 /* ---------- Media ---------- */
 .media-cover {
   position: relative;
