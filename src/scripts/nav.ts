@@ -8,9 +8,13 @@ export function initNavigation() {
 
   if (menu && openBtn) {
     const close = () => menu.open && menu.close();
-    openBtn.addEventListener('click', () => {
+    openBtn.addEventListener('click', (e) => {
       menu.showModal();
       document.documentElement.style.overflow = 'hidden';
+      // Con ratón o dedo (detail > 0) el foco va al propio menú, sin el recuadro
+      // de foco sobre «Cerrar menú». Con teclado (detail 0) se queda en ese botón
+      // para poder cerrarlo con Enter.
+      if (e.detail > 0) menu.focus();
     });
     menu.addEventListener('close', () => {
       document.documentElement.style.overflow = '';

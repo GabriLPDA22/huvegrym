@@ -68,7 +68,7 @@ const contactHref = sectionHref(lang, SECTION.contact);
   </div>
 </header>
 
-<dialog class="menu" id="site-menu" aria-label={ui.mainNav[lang]} data-menu>
+<dialog class="menu" id="site-menu" aria-label={ui.mainNav[lang]} tabindex="-1" data-menu>
   <div class="menu__top">
     <span class="menu__brand">{site.name}</span>
     <button class="menu__close" type="button" data-menu-close>
@@ -313,6 +313,11 @@ const contactHref = sectionHref(lang, SECTION.contact);
   .menu[open] {
     display: flex;
     animation: menu-in 0.5s var(--ease-out);
+  }
+
+  /* El menú recibe el foco al abrirse con ratón o dedo: sin contorno */
+  .menu:focus {
+    outline: none;
   }
 
   .menu::backdrop {
