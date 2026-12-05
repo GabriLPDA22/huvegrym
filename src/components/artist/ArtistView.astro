@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Gallery from '@/components/Gallery.astro';
 import Quote from '@/components/Quote.astro';
+import { getPiece, type Piece } from '@/data/pieces';
 import Icon from '@/components/Icon.astro';
 import type { Lang } from '@/i18n/config';
 import { routes, SECTION, sectionHref } from '@/i18n/routes';
@@ -34,6 +35,16 @@ const jsonLd = graph(
   breadcrumbSchema(crumbs.map((c) => ({ name: c.name, url: c.url }))),
 );
 const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${a.fullName} — ${site.name}`)}`;
+// Obras de la compañía en las que participa (enlazadas a su página)
+const myPieces = a.pieces.map((slug) => getPiece(slug)).filter((x): x is Piece => !!x);
+// Trayectoria agrupada por disciplina, en el orden de los datos
+const groups = a.projects.reduce<{ label: string; items: typeof a.projects }[]>((acc, pr) => {
+  const label = pr.type[lang];
+  const g = acc.find((x) => x.label === label);
+  if (g) g.items.push(pr);
+  else acc.push({ label, items: [pr] });
+  return acc;
+}, []);
 ---
 
 <BaseLayout
@@ -123,9 +134,6 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${a.fullName} �
               loading="lazy"
             />
           </figure>
-          <blockquote class="a-bio__quote">
-            <p>“{a.quote[lang]}”</p>
-          </blockquote>
           <ul class="a-bio__contact" role="list">
             <li>
               <a href={site.instagram.url} target="_blank" rel="noopener"><Icon name="instagram" />{site.instagram.handle}</a>
@@ -138,34 +146,72 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${a.fullName} �
       </div>
     </section>
 
-    <!-- Proyectos -->
+    <!-- Trayectoria -->
     <section class="section a-works" aria-labelledby="works-title">
       <div class="container">
-        <div class="a-works__head">
-          <div>
-            <p class="kicker" data-reveal>{ui.career[lang]}</p>
-            <h2 id="works-title" class="section-title" data-reveal>{ui.notableProjects[lang]}</h2>
-          </div>
-          <p class="a-works__count" data-reveal>{ui.works[lang](a.projects.length)}</p>
-        </div>
-        <ol class="a-works__grid" role="list">
+        <p class="kicker" data-reveal>{ui.career[lang]}</p>
+        <h2 id="works-title" class="section-title" data-reveal>{ui.notableProjects[lang]}</h2>
+
+        {
+          myPieces.length > 0 && (
+            <>
+              <h3 class="a-works__sub" data-reveal>{ui.withCompany[lang]}</h3>
+              <ul class="a-pieces" role="list">
+                {myPieces.map((pc, i) => (
+                  <li data-reveal style={`--i:${i}`}>
+                    <a class="a-piece" href={routes.piece(pc.slug)[lang]}>
+                      <div class="a-piece__img">
+                        <Picture
+                          src={pc.image}
+                          formats={['avif']}
+                          fallbackFormat="webp"
+                          widths={[400, 640, 900]}
+                          sizes="(min-width: 64em) 30vw, (min-width: 40em) 45vw, 100vw"
+                          alt=""
+                          loading="lazy"
+                        />
+                      </div>
+                      <span class="a-piece__meta">
+                        {pc.genre[lang]}
+                        {pc.durationMin && ` · ${pc.durationMin} min`}
+                      </span>
+                      <span class="a-piece__title">
+                        {pc.title}
+                        <Icon name="arrow" />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+
+        <div class="a-works__groups">
           {
-            a.projects.map((p, i) => (
-              <li class="work" data-reveal style={`--i:${i % 3}`}>
-                <span class="work__index">{String(i + 1).padStart(2, '0')}</span>
-                <p class="work__type">{p.type[lang]}</p>
-                <h3 class="work__title">{p.title}</h3>
-                <p class="work__desc">{p.description[lang]}</p>
-                {p.award && (
-                  <p class="work__award">
-                    <Icon name="star" />
-                    {p.award[lang]}
-                  </p>
-                )}
-              </li>
+            groups.map((g) => (
+              <div class="a-works__group" data-reveal>
+                <h3 class="a-works__sub">{g.label}</h3>
+                <ul class="credits" role="list">
+                  {g.items.map((it) => (
+                    <li class="credit">
+                      <span class="credit__title">{it.title}</span>
+                      {(it.credit || it.note) && (
+                        <span class="credit__by">{[it.credit, it.note?.[lang]].filter(Boolean).join(' · ')}</span>
+                      )}
+                      {it.award && (
+                        <span class="credit__award">
+                          <Icon name="star" />
+                          {it.award[lang]}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))
           }
-        </ol>
+        </div>
       </div>
     </section>
 
@@ -389,15 +435,6 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${a.fullName} �
     filter: grayscale(1);
   }
 
-  .a-bio__quote {
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--gold);
-    font-family: var(--ff-serif);
-    font-size: 1.45rem;
-    line-height: 1.3;
-    font-style: italic;
-  }
-
   .a-bio__contact {
     display: grid;
     gap: 0.25rem;
@@ -434,82 +471,116 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${a.fullName} �
     }
   }
 
-  /* ---------- Proyectos ---------- */
+  /* ---------- Trayectoria ---------- */
   .a-works {
     background: var(--ink-2);
   }
 
-  .a-works__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .a-works__head .section-title {
+  .a-works .section-title {
     font-size: clamp(2.6rem, 1.6rem + 4.5vw, 5.5rem);
   }
 
-  .a-works__count {
+  .a-works__sub {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--line-strong);
     font-size: var(--fs-xs);
+    font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--gold);
   }
 
-  .a-works__grid {
+  /* Obras con Huvegrym: tarjetas enlazadas */
+  .a-pieces {
     display: grid;
-    gap: 1px;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
-    background: var(--line);
-    border: 1px solid var(--line);
+    gap: 2rem 1.5rem;
+    margin-top: 1.5rem;
   }
 
-  .work {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    background: var(--ink-2);
-    transition: background-color 0.4s;
+  .a-piece {
+    display: grid;
+    gap: 0.5rem;
   }
 
-  .work:hover {
+  .a-piece__img {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
     background: var(--ink-3);
   }
 
-  .work__index {
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    color: var(--gold);
-    letter-spacing: 0.2em;
+  .a-piece__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1.2s var(--ease-out);
   }
 
-  .work__type {
+  .a-piece__meta {
     font-size: var(--fs-xs);
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--muted);
   }
 
-  .work__title {
+  .a-piece__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
     font-family: var(--ff-serif);
-    font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.4rem);
-    line-height: 1.05;
+    font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+    line-height: 1;
+    transition: color 0.3s;
   }
 
-  .work__desc {
+  .a-piece__title :global(svg) {
+    width: 0.6em;
+    height: 0.6em;
+    transition: translate 0.5s var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .a-piece:hover .a-piece__img :global(img) {
+      scale: 1.04;
+    }
+    .a-piece:hover .a-piece__title {
+      color: var(--gold);
+      font-style: italic;
+    }
+    .a-piece:hover .a-piece__title :global(svg) {
+      translate: 0.3rem 0;
+    }
+  }
+
+  /* Resto de la trayectoria: lista sobria (título · creador/compañía) */
+  .credits {
+    display: grid;
+  }
+
+  .credit {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .credit__title {
+    font-family: var(--ff-serif);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.1;
+  }
+
+  .credit__by {
+    font-size: var(--fs-sm);
     color: var(--bone-dim);
-    font-size: 0.975rem;
   }
 
-  .work__award {
+  .credit__award {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 0.75rem;
+    margin-top: 0.35rem;
     font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -517,20 +588,27 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${a.fullName} �
     color: var(--gold);
   }
 
-  .work__award :global(svg) {
+  .credit__award :global(svg) {
     width: 1rem;
     height: 1rem;
   }
 
-  @media (min-width: 48em) {
-    .a-works__grid {
-      grid-template-columns: repeat(2, 1fr);
+  @media (min-width: 40em) {
+    .a-pieces {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (min-width: 72em) {
-    .a-works__grid {
-      grid-template-columns: repeat(3, 1fr);
+  @media (min-width: 64em) {
+    .a-pieces {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .a-works__groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 clamp(2rem, 5vw, 5rem);
+      align-items: start;
     }
   }
 

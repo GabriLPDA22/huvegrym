@@ -19,10 +19,13 @@ export interface GalleryItem {
   credit?: Credit;
 }
 
+/** Proyecto fuera de Huvegrym. Se agrupan por `type` en la página del artista. */
 export interface Project {
   type: Localized;
   title: string;
-  description: Localized;
+  /** Creador, compañía, cadena… */
+  credit?: string;
+  note?: Localized;
   award?: Localized;
 }
 
@@ -40,6 +43,8 @@ export interface Artist {
   bio: Localized<string[]>;
   facts: { label: 'origin' | 'basedIn' | 'company'; value: string }[];
   quote: Localized;
+  /** Obras de Huvegrym en las que participa (slugs de pieces.ts) */
+  pieces: string[];
   projects: Project[];
   schools: { name: Localized; detail: Localized }[];
   companies: string[];
@@ -70,14 +75,16 @@ export const artists: Artist[] = [
     headline: { es: ['Cuerpo,', 'emoción & escena'], en: ['Body,', 'emotion & stage'] },
     bio: {
       es: [
-        'Hugo Grimalt Arnal, nacido en Zaragoza en 2002 y residente en Madrid. Formado en el Conservatorio Municipal de Zaragoza y el Conservatorio Superior de Danza de Madrid.',
-        'Ha ampliado su visión del movimiento con creadores como <em>Chevi Muraday</em>, <em>Richard Siegal</em>, <em>Jorge Crecis</em>, <em>La Chula</em> y <em>Fabian Thomé</em>.',
-        'También cuenta con experiencia audiovisual en films como <em>La novia</em> de Paula Ortiz y <em>Cariñena, el vino del mar</em> de Javier Calvo, trabajando con compañías como PAI y Teatro Borboleta.',
+        'Bailarín, coreógrafo y artista escénico zaragozano. Graduado por el Conservatorio Profesional Municipal de Danza de Zaragoza, continuó su desarrollo artístico en el Conservatorio Superior de Danza de Madrid (CSDMA), donde se especializó en Coreografía e Interpretación.',
+        'Su visión del movimiento se ha expandido mediante talleres con creadores de renombre internacional como <em>Chevi Muraday</em>, <em>Richard Siegal</em>, <em>Sabrina Gargano</em>, <em>Guy Nader</em>, <em>María Campos</em>, <em>Alejandro Moya</em>, <em>La Chula</em> y <em>Fabian Thomé</em>, entre otros.',
+        'Como bailarín destacan <em>El Cascanueces</em> (LaMov), <em>Don Quijote en Nueva York</em> (Elephant in the Black Box), <em>Cell White</em> (Jean Philippe Dury) y <em>Los Domingos No</em>, pieza galardonada con el Premio Madroño. Formó parte del proyecto para Dom Pérignon con coreografía de Sadeck Waff en el Monasterio de Santa María la Real de Valdeiglesias. Con Huvegrym ha creado e interpretado <em>Cibanal</em>, <em>Pas de Trois</em> y <em>SOÑO</em>, y ha participado en <em>Plastifera</em> de ArtScience Danza.',
+        'Más allá de la danza contemporánea, cuenta con un sólido bagaje audiovisual y teatral: los largometrajes <em>La novia</em> (Paula Ortiz), <em>Reset</em> (Alejandro Cortés) y <em>Cariñena, vino del mar</em> (Javier Calvo), cortometrajes y series para Aragón TV, y colaboraciones con compañías como PAI y Teatro Borboleta.',
       ],
       en: [
-        'Hugo Grimalt Arnal, born in Zaragoza in 2002 and based in Madrid. Trained at the Municipal Conservatory of Zaragoza and the Superior Conservatory of Dance of Madrid.',
-        'He has broadened his vision of movement with creators such as <em>Chevi Muraday</em>, <em>Richard Siegal</em>, <em>Jorge Crecis</em>, <em>La Chula</em> and <em>Fabian Thomé</em>.',
-        'He also has audiovisual experience in films such as <em>La novia</em> by Paula Ortiz and <em>Cariñena, el vino del mar</em> by Javier Calvo, working with companies such as PAI and Teatro Borboleta.',
+        'Dancer, choreographer and performing artist from Zaragoza. A graduate of the Zaragoza Municipal Professional Dance Conservatory, he continued his artistic development at the Madrid Higher Conservatory of Dance (CSDMA), specialising in Choreography and Performance.',
+        'His view of movement has been broadened through workshops with internationally renowned creators such as <em>Chevi Muraday</em>, <em>Richard Siegal</em>, <em>Sabrina Gargano</em>, <em>Guy Nader</em>, <em>María Campos</em>, <em>Alejandro Moya</em>, <em>La Chula</em> and <em>Fabian Thomé</em>, among others.',
+        'As a dancer, highlights include <em>El Cascanueces</em> (LaMov), <em>Don Quijote en Nueva York</em> (Elephant in the Black Box), <em>Cell White</em> (Jean Philippe Dury) and <em>Los Domingos No</em>, winner of the Madroño Award. He also took part in a project for Dom Pérignon choreographed by Sadeck Waff at the Monastery of Santa María la Real de Valdeiglesias. With Huvegrym he has created and performed <em>Cibanal</em>, <em>Pas de Trois</em> and <em>SOÑO</em>, and he has been part of <em>Plastifera</em> by ArtScience Danza.',
+        'Beyond contemporary dance, he has solid experience in film and theatre: the feature films <em>La novia</em> (Paula Ortiz), <em>Reset</em> (Alejandro Cortés) and <em>Cariñena, vino del mar</em> (Javier Calvo), short films and series for Aragón TV, and work with companies such as PAI and Teatro Borboleta.',
       ],
     },
     facts: [
@@ -89,62 +96,61 @@ export const artists: Artist[] = [
       es: 'Mi enfoque artístico se basa en la fusión del cuerpo, la emoción y la interpretación, buscando siempre nuevos lenguajes escénicos que me permitan crecer y conectar con el público.',
       en: 'My artistic approach is based on the fusion of body, emotion and interpretation, always seeking new scenic languages that allow me to grow and connect with the audience.',
     },
+    pieces: ['sono', 'cibanal', 'pas-de-trois'],
     projects: [
       {
-        type: { es: 'Danza escénica', en: 'Stage dance' },
+        type: { es: 'Danza', en: 'Dance' },
         title: 'Los Domingos No',
-        description: {
-          es: 'Pieza de Cecilia Vincent presentada en escenarios de referencia. Intérprete destacado en una obra que explora el tiempo y el vacío cotidiano.',
-          en: 'A piece by Cecilia Vincent presented at leading venues. Featured performer in a work exploring time and everyday emptiness.',
-        },
+        credit: 'Cecilia Vincent',
         award: { es: 'Premio Madroño', en: 'Madroño Award' },
       },
+      { type: { es: 'Danza', en: 'Dance' }, title: 'El Cascanueces', credit: 'LaMov' },
+      { type: { es: 'Danza', en: 'Dance' }, title: 'Don Quijote en Nueva York', credit: 'Elephant in the Black Box' },
+      { type: { es: 'Danza', en: 'Dance' }, title: 'Cell White', credit: 'Jean Philippe Dury' },
       {
-        type: { es: 'Danza escénica', en: 'Stage dance' },
-        title: 'El Cascanueces',
-        description: {
-          es: 'Clásico del repertorio internacional. Participación como intérprete en una producción de gran formato que amplió su experiencia en danza de repertorio.',
-          en: 'A classic of the international repertoire. Performer in a large-scale production that expanded his experience in repertory dance.',
+        type: { es: 'Danza', en: 'Dance' },
+        title: 'Dom Pérignon',
+        credit: 'Sadeck Waff',
+        note: {
+          es: 'Monasterio de Santa María la Real de Valdeiglesias',
+          en: 'Monastery of Santa María la Real de Valdeiglesias',
         },
       },
+      { type: { es: 'Danza', en: 'Dance' }, title: 'Plastifera', credit: 'ArtScience Danza' },
+      { type: { es: 'Cine & televisión', en: 'Film & television' }, title: 'La novia', credit: 'Paula Ortiz' },
+      { type: { es: 'Cine & televisión', en: 'Film & television' }, title: 'Reset', credit: 'Alejandro Cortés' },
+      { type: { es: 'Cine & televisión', en: 'Film & television' }, title: 'Cariñena, vino del mar', credit: 'Javier Calvo' },
       {
-        type: { es: 'Danza escénica', en: 'Stage dance' },
-        title: 'Don Quijote en Nueva York',
-        description: {
-          es: 'Reinterpretación contemporánea del mito cervantino. Una propuesta escénica que fusiona el imaginario clásico con el lenguaje del movimiento actual.',
-          en: 'A contemporary reinterpretation of the Cervantine myth. A stage proposal that merges classical imagery with the language of current movement.',
-        },
-      },
-      {
-        type: { es: 'Cine & audiovisual', en: 'Film & audiovisual' },
-        title: 'La Novia',
-        description: {
-          es: 'Largometraje de Paula Ortiz. Una experiencia audiovisual que conecta cuerpo y cámara, explorando el movimiento como lenguaje cinematográfico.',
-          en: 'Feature film by Paula Ortiz. An audiovisual experience connecting body and camera, exploring movement as cinematic language.',
-        },
-      },
-      {
-        type: { es: 'Cine & audiovisual', en: 'Film & audiovisual' },
-        title: 'Cariñena, el Vino del Mar',
-        description: {
-          es: 'Producción audiovisual de Javier Calvo. Participación que amplió su visión interdisciplinar entre danza, imagen y narración visual.',
-          en: 'Audiovisual production by Javier Calvo. A collaboration that broadened his interdisciplinary vision between dance, image and visual storytelling.',
-        },
+        type: { es: 'Cine & televisión', en: 'Film & television' },
+        title: 'Aragón TV',
+        note: { es: 'Cortometrajes y series', en: 'Short films and series' },
       },
     ],
     schools: [
       {
-        name: { es: 'Conservatorio Superior de Danza de Madrid', en: 'Superior Conservatory of Dance of Madrid' },
-        detail: { es: 'Grado Superior · Madrid', en: 'Higher Degree · Madrid' },
+        name: { es: 'Conservatorio Superior de Danza de Madrid (CSDMA)', en: 'Madrid Higher Conservatory of Dance (CSDMA)' },
+        detail: { es: 'Coreografía e Interpretación · Madrid', en: 'Choreography and Performance · Madrid' },
       },
       {
-        name: { es: 'Conservatorio Municipal de Danza de Zaragoza', en: 'Municipal Conservatory of Dance of Zaragoza' },
-        detail: { es: 'Formación inicial · Zaragoza', en: 'Initial training · Zaragoza' },
+        name: {
+          es: 'Conservatorio Profesional Municipal de Danza de Zaragoza',
+          en: 'Zaragoza Municipal Professional Dance Conservatory',
+        },
+        detail: { es: 'Graduado · Zaragoza', en: 'Graduate · Zaragoza' },
       },
     ],
-    companies: ['PAI', 'Teatro Borboleta', 'Huvegrym'],
-    creatorsTitle: { es: 'Creadores con los que ha trabajado', en: 'Creators he has worked with' },
-    creators: ['Chevi Muraday', 'Richard Siegal', 'Jorge Crecis', 'La Chula', 'Fabian Thomé', 'Cecilia Vincent'],
+    companies: ['Huvegrym', 'LaMov', 'PAI', 'Teatro Borboleta', 'ArtScience Danza'],
+    creatorsTitle: { es: 'Creadores con los que se ha formado', en: 'Creators he has trained with' },
+    creators: [
+      'Chevi Muraday',
+      'Richard Siegal',
+      'Sabrina Gargano',
+      'Guy Nader',
+      'María Campos',
+      'Alejandro Moya',
+      'La Chula',
+      'Fabian Thomé',
+    ],
     portrait: {
       src: hugoPortrait,
       alt: { es: 'Retrato en blanco y negro de Hugo Grimalt Arnal', en: 'Black and white portrait of Hugo Grimalt Arnal' },
@@ -197,14 +203,16 @@ export const artists: Artist[] = [
     headline: { es: ['Honestidad,', 'movimiento & escucha'], en: ['Honesty,', 'movement & listening'] },
     bio: {
       es: [
-        'Vega Grimalt Arnal, bailarina y coreógrafa emergente residente en Madrid. Cuarto año de Coreografía e Interpretación en el Conservatorio Superior de Danza de Madrid.',
-        'Su trayectoria comenzó en Zaragoza. Ha tenido la suerte de aprender de artistas como <em>Jorge Crecis</em>, <em>Sharon Fridman</em>, <em>Lucio Baglivo</em>, <em>Mercedes Pedroche</em> y <em>Marko Fonseca</em>.',
-        'Ha coreografiado y actuado en <em>Pas de Trois</em> con Borboleta y formó parte de <em>Los Domingos No</em> de Cecilia Vincent, galardonada con el Premio Madroño.',
+        'Bailarina y coreógrafa zaragozana, licenciada en Coreografía e Interpretación de Danza Contemporánea por el Conservatorio Superior de Danza de Madrid (CSDMA). Su formación comenzó en el Conservatorio Municipal Profesional de Danza de Zaragoza, donde estudió danza clásica y contemporánea.',
+        'A lo largo de su trayectoria se ha formado con artistas como <em>Jorge Crecis</em>, <em>Sharon Fridman</em>, <em>Lucio Baglivo</em>, <em>Paula Sánchez</em>, <em>Mercedes Pedroche</em> y <em>Marko Fonseca</em>, que han influido en su manera de abordar la danza.',
+        'Como coreógrafa ha creado e interpretado <em>Pas de Trois</em> y <em>SOÑO</em> con Huvegrym, junto a Hugo Grimalt y Laura L. Muñoz. Ha formado parte del proyecto <em>Anustraka</em> y de <em>Los Domingos No</em>, pieza de Cecilia Vincent galardonada con el Premio Madroño.',
+        'Ha participado en proyectos escénicos y audiovisuales como el programa <em>La Posada de las Almas</em> (Aragón TV), actuaciones en directo como <em>El Último Conciertazo</em> en Las Armas (Zaragoza) y experiencias como <em>Danza por el Cambio</em>, que exploraba la danza desde una perspectiva ecológica.',
       ],
       en: [
-        'Vega Grimalt Arnal, emerging dancer and choreographer based in Madrid. Fourth year of Choreography and Interpretation at the Superior Conservatory of Dance of Madrid.',
-        'Her journey began in Zaragoza. She has been fortunate to learn from artists such as <em>Jorge Crecis</em>, <em>Sharon Fridman</em>, <em>Lucio Baglivo</em>, <em>Mercedes Pedroche</em> and <em>Marko Fonseca</em>.',
-        'She has choreographed and performed in <em>Pas de Trois</em> with Borboleta and was part of <em>Los Domingos No</em> by Cecilia Vincent, awarded the Madroño Prize.',
+        'Dancer and choreographer from Zaragoza, with a degree in Contemporary Dance Choreography and Performance from the Madrid Higher Conservatory of Dance (CSDMA). She began her training at the Zaragoza Municipal Professional Dance Conservatory, where she studied classical and contemporary dance.',
+        'Throughout her career she has trained with artists such as <em>Jorge Crecis</em>, <em>Sharon Fridman</em>, <em>Lucio Baglivo</em>, <em>Paula Sánchez</em>, <em>Mercedes Pedroche</em> and <em>Marko Fonseca</em>, who have shaped her approach to dance.',
+        'As a choreographer she has created and performed <em>Pas de Trois</em> and <em>SOÑO</em> with Huvegrym, together with Hugo Grimalt and Laura L. Muñoz. She has also been part of the <em>Anustraka</em> project and of <em>Los Domingos No</em>, a piece by Cecilia Vincent that won the Madroño Award.',
+        'She has taken part in stage and screen projects such as the TV programme <em>La Posada de las Almas</em> (Aragón TV), live performances such as <em>El Último Conciertazo</em> at Las Armas (Zaragoza), and experiences such as <em>Danza por el Cambio</em>, which explored dance from an ecological perspective.',
       ],
     },
     facts: [
@@ -216,57 +224,50 @@ export const artists: Artist[] = [
       es: 'Veo la danza como una forma de conectar, escuchar y cuestionar. Busco constantemente la honestidad en el movimiento y esos momentos frágiles y poderosos donde algo real se abre paso.',
       en: 'I see dance as a way to connect, listen and question. I constantly seek honesty in movement and those fragile, powerful moments where something real breaks through.',
     },
+    pieces: ['sono', 'pas-de-trois'],
     projects: [
       {
-        type: { es: 'Danza & coreografía', en: 'Dance & choreography' },
+        type: { es: 'Danza', en: 'Dance' },
         title: 'Los Domingos No',
-        description: {
-          es: 'Pieza de Cecilia Vincent. Intérprete en una propuesta que explora el tiempo detenido y la cotidianeidad como material escénico.',
-          en: 'A piece by Cecilia Vincent. Performer in a proposal exploring suspended time and everyday life as stage material.',
-        },
+        credit: 'Cecilia Vincent',
         award: { es: 'Premio Madroño', en: 'Madroño Award' },
       },
+      { type: { es: 'Danza', en: 'Dance' }, title: 'Anustraka' },
       {
-        type: { es: 'Danza & coreografía', en: 'Dance & choreography' },
-        title: 'Pas de Trois',
-        description: {
-          es: 'Coreografía e interpretación con la compañía Borboleta. Una obra que nace desde la relación entre tres cuerpos en búsqueda de un lenguaje común.',
-          en: 'Choreography and performance with the Borboleta company. A work born from the relationship between three bodies searching for a common language.',
-        },
-      },
-      {
-        type: { es: 'Performance & directo', en: 'Performance & live' },
-        title: 'El Último Conciertazo',
-        description: {
-          es: 'Actuación en el espacio Las Armas de Zaragoza. Una experiencia escénica que fusiona danza y música en un formato de gran formato y alta energía.',
-          en: 'Performance at the Las Armas venue in Zaragoza. A stage experience merging dance and music in a large-scale, high-energy format.',
-        },
-      },
-      {
-        type: { es: 'Activismo & comunidad', en: 'Activism & community' },
+        type: { es: 'Danza', en: 'Dance' },
         title: 'Danza por el Cambio',
-        description: {
-          es: 'Proyecto de danza con compromiso social. Participación en una iniciativa que usa el movimiento como herramienta de transformación y conciencia colectiva.',
-          en: 'A socially committed dance project. Participation in an initiative that uses movement as a tool for transformation and collective awareness.',
-        },
+        note: { es: 'La danza desde una perspectiva ecológica', en: 'Dance from an ecological perspective' },
+      },
+      {
+        type: { es: 'Escena & televisión', en: 'Stage & television' },
+        title: 'La Posada de las Almas',
+        credit: 'Aragón TV',
+      },
+      {
+        type: { es: 'Escena & televisión', en: 'Stage & television' },
+        title: 'El Último Conciertazo',
+        credit: 'Las Armas, Zaragoza',
       },
     ],
     schools: [
       {
-        name: { es: 'Conservatorio Superior de Danza de Madrid', en: 'Superior Conservatory of Dance of Madrid' },
+        name: { es: 'Conservatorio Superior de Danza de Madrid (CSDMA)', en: 'Madrid Higher Conservatory of Dance (CSDMA)' },
         detail: {
-          es: 'Coreografía e Interpretación · 4.º año · Madrid',
-          en: 'Choreography and Interpretation · 4th year · Madrid',
+          es: 'Licenciada en Coreografía e Interpretación de Danza Contemporánea',
+          en: 'Degree in Contemporary Dance Choreography and Performance',
         },
       },
       {
-        name: { es: 'Formación en Zaragoza', en: 'Training in Zaragoza' },
-        detail: { es: 'Inicio de su trayectoria profesional', en: 'Beginning of her professional career' },
+        name: {
+          es: 'Conservatorio Municipal Profesional de Danza de Zaragoza',
+          en: 'Zaragoza Municipal Professional Dance Conservatory',
+        },
+        detail: { es: 'Danza clásica y contemporánea', en: 'Classical and contemporary dance' },
       },
     ],
-    companies: ['Teatro Borboleta', 'Huvegrym'],
-    creatorsTitle: { es: 'Artistas con los que ha trabajado', en: 'Artists she has worked with' },
-    creators: ['Jorge Crecis', 'Sharon Fridman', 'Lucio Baglivo', 'Mercedes Pedroche', 'Marko Fonseca', 'Cecilia Vincent'],
+    companies: ['Huvegrym', 'Teatro Borboleta'],
+    creatorsTitle: { es: 'Artistas con los que se ha formado', en: 'Artists she has trained with' },
+    creators: ['Jorge Crecis', 'Sharon Fridman', 'Lucio Baglivo', 'Paula Sánchez', 'Mercedes Pedroche', 'Marko Fonseca'],
     portrait: {
       src: vegaPortrait,
       alt: { es: 'Retrato en blanco y negro de Vega Grimalt Arnal bailando', en: 'Black and white portrait of Vega Grimalt Arnal dancing' },
@@ -300,8 +301,8 @@ export const artists: Artist[] = [
         en: 'Vega Grimalt Arnal | Dancer and choreographer · Huvegrym',
       },
       description: {
-        es: 'Vega Grimalt Arnal es bailarina y coreógrafa de danza contemporánea en Madrid e integrante de Huvegrym. Trayectoria, formación y proyectos como Pas de Trois.',
-        en: 'Vega Grimalt Arnal is a contemporary dancer and choreographer based in Madrid and a member of Huvegrym. Career, training and projects such as Pas de Trois.',
+        es: 'Vega Grimalt Arnal es bailarina y coreógrafa de danza contemporánea e integrante de Huvegrym. Trayectoria, formación y obras como SOÑO y Pas de Trois.',
+        en: 'Vega Grimalt Arnal is a contemporary dancer and choreographer and a member of Huvegrym. Career, training and works such as SOÑO and Pas de Trois.',
       },
     },
   },

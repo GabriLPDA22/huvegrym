@@ -85,6 +85,7 @@ export const ui = {
   company: { es: 'Compañía', en: 'Company' },
   career: { es: 'Trayectoria', en: 'Career' },
   notableProjects: { es: 'Proyectos destacados', en: 'Notable projects' },
+  withCompany: { es: 'Con Huvegrym', en: 'With Huvegrym' },
   works: { es: (n: number) => `${n} obras`, en: (n: number) => `${n} works` },
   roots: { es: 'Raíces', en: 'Roots' },
   training: { es: 'Formación & referentes', en: 'Training & references' },
