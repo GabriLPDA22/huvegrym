@@ -43,7 +43,7 @@ src/
   lib/schema.ts  ← datos estructurados JSON-LD (DanceGroup, Person, CreativeWork, DanceEvent…)
   assets/        ← imágenes fuente (Astro genera AVIF/WebP responsive en el build)
 public/
-  media/video/   ← tráilers comprimidos (720p) y vídeo ambiental
+  media/video/   ← tráilers a calidad original (720p y 1080p) y vídeo ambiental
   og/            ← imágenes para redes sociales (1200×630)
   .htaccess      ← redirecciones 301 de la v1, caché, compresión, cabeceras de seguridad
 ```

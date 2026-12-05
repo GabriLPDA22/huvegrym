@@ -20,6 +20,8 @@ import lauraImg from '@/assets/images/artists/laura-lopez-munoz.jpg';
 export interface PieceVideo {
   /** Vídeo propio (public/media/video) o, si no lo hay, uno de YouTube */
   src?: string;
+  /** Versión 1080p para pantallas grandes (se elige al reproducir) */
+  srcHd?: string;
   youtubeId?: string;
   poster: ImageMetadata;
   label: Localized;
@@ -282,6 +284,7 @@ export const pieces: Piece[] = [
     credit: photographers.kyesoluan,
     video: {
       src: '/media/video/cibanal-trailer.mp4',
+      srcHd: '/media/video/cibanal-trailer-1080.mp4',
       poster: cibanalPoster,
       label: { es: 'Tráiler oficial', en: 'Official trailer' },
       width: 1280,

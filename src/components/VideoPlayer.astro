@@ -14,6 +14,7 @@ import { ui } from '@/i18n/ui';
 /** Vídeo propio (src) o de YouTube (youtubeId). */
 export interface PlayerVideo {
   src?: string;
+  srcHd?: string;
   youtubeId?: string;
   poster: ImageMetadata;
   label: Localized;
@@ -51,6 +52,7 @@ const label = `${ui.play[lang]}: ${title} — ${video.label[lang]}`;
       class="player__play"
       data-player-play
       data-src={video.src}
+      data-src-hd={video.srcHd}
       data-youtube={video.youtubeId}
       data-audio={video.audio ? '' : undefined}
       data-width={video.width ?? 1280}

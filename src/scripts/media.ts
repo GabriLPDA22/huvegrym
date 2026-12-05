@@ -19,7 +19,10 @@ export function initPlayers() {
       }
       if (!btn.dataset.src) return;
       const video = document.createElement('video');
-      video.src = btn.dataset.src;
+      // 1080p solo si la pantalla lo aprovecha y no hay modo ahorro de datos
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      const wantsHd = !saveData && innerWidth * devicePixelRatio >= 1600;
+      video.src = (wantsHd && btn.dataset.srcHd) || btn.dataset.src;
       video.controls = true;
       video.autoplay = true;
       video.playsInline = true;
