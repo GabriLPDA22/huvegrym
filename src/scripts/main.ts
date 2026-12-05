@@ -7,8 +7,6 @@ import { initReveal } from './reveal';
 import { initHero } from './hero';
 import { initAmbientVideos, initPlayers, initPreviews } from './media';
 import { initGalleries } from './gallery';
-import { initTilt } from './tilt';
-import { initScenes } from './scenes';
 
 initNavigation();
 initHero();
@@ -17,8 +15,6 @@ initPlayers();
 initAmbientVideos();
 initPreviews();
 initGalleries();
-initTilt();
-initScenes();
 
 // Tras la carga: activar View Transitions para las navegaciones internas
 declare global {

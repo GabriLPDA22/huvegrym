@@ -28,10 +28,8 @@ const company = [
 
 <footer class="footer">
   <div class="container">
-    <a class="footer__logo drum--in" href={routes.home[lang]} aria-label={`${site.name} — ${ui.home[lang]}`}>
+    <a class="footer__logo" href={routes.home[lang]} aria-label={`${site.name} — ${ui.home[lang]}`}>
       <Wordmark />
-      <!-- Final del recorrido de la mariposa en la home (scripts/scenes.ts) -->
-      <i class="perch footer__perch" data-perch="-10 0.9" data-perch-vy="0.62" data-perch-face="1"></i>
     </a>
 
     <div class="footer__grid">
@@ -117,13 +115,7 @@ const company = [
     font-size: var(--fs-sm);
   }
 
-  .footer__perch {
-    top: 4%;
-    left: 80%;
-  }
-
   .footer__logo {
-    position: relative;
     display: block;
     width: min(100%, 36rem);
     color: var(--bone);

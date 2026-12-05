@@ -390,8 +390,7 @@ const contactHref = sectionHref(lang, SECTION.contact);
 
   @media (prefers-reduced-motion: no-preference) {
     .menu[open] li {
-      transform-origin: 0 100%;
-      animation: item-in 0.8s var(--ease-out) both;
+      animation: item-in 0.7s var(--ease-out) both;
       animation-delay: calc(120ms + var(--i) * 50ms);
     }
   }
@@ -399,7 +398,7 @@ const contactHref = sectionHref(lang, SECTION.contact);
   @keyframes item-in {
     from {
       opacity: 0;
-      transform: perspective(700px) translateY(1rem) rotateX(-75deg);
+      transform: translateY(1.5rem);
     }
   }
 
