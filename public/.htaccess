@@ -73,9 +73,10 @@ ErrorDocument 404 /404.html
     Header merge Vary "Accept"
   </FilesMatch>
 
-  # La home anuncia el índice para IAs y su versión Markdown (RFC 8288)
-  Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\"" "expr=%{REQUEST_URI} =~ m#^/(index\.html)?$#"
-  Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </en/index.md>; rel=\"alternate\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\"" "expr=%{REQUEST_URI} =~ m#^/en/(index\.html)?$#"
+  # La home anuncia el índice para IAs y su versión Markdown (RFC 8288).
+  # Sin comillas internas: LiteSpeed (Hostinger) no interpreta \" como Apache.
+  Header set Link "</llms.txt>; rel=describedby, </index.md>; rel=alternate, </sitemap.xml>; rel=sitemap" "expr=%{REQUEST_URI} =~ m#^/(index\.html)?$#"
+  Header set Link "</llms.txt>; rel=describedby, </en/index.md>; rel=alternate, </sitemap.xml>; rel=sitemap" "expr=%{REQUEST_URI} =~ m#^/en/(index\.html)?$#"
 
   # Seguridad
   Header always set X-Content-Type-Options "nosniff"
