@@ -4,13 +4,28 @@ export function initPlayers() {
     btn.dataset.bound = '';
     btn.addEventListener('click', () => {
       const frame = btn.parentElement;
-      if (!frame || !btn.dataset.src) return;
+      if (!frame) return;
+      // YouTube: dominio sin cookies; el iframe solo existe tras pulsar
+      if (btn.dataset.youtube) {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.youtube)}?autoplay=1&rel=0&playsinline=1`;
+        iframe.title = btn.getAttribute('aria-label') ?? 'YouTube';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.allowFullscreen = true;
+        iframe.className = 'player__iframe';
+        frame.replaceChildren(iframe);
+        iframe.focus();
+        return;
+      }
+      if (!btn.dataset.src) return;
       const video = document.createElement('video');
       video.src = btn.dataset.src;
       video.controls = true;
       video.autoplay = true;
       video.playsInline = true;
-      video.muted = true; // los tráilers no tienen audio; permite autoplay en iOS
+      // Sin audio → silenciado (permite autoplay en iOS). Con audio, el clic del
+      // usuario ya autoriza la reproducción con sonido.
+      video.muted = !('audio' in btn.dataset);
       video.preload = 'auto';
       video.width = Number(btn.dataset.width) || 1280;
       video.height = Number(btn.dataset.height) || 720;

@@ -6,6 +6,12 @@ export const photographers = {
   adoras: { handle: '@ado_ra_s', url: 'https://instagram.com/ado_ra_s' },
   dancingShots: { handle: '@dancing_shots', url: 'https://instagram.com/dancing_shots' },
   danzaVisual: { handle: '@danza_visual', url: 'https://instagram.com/danza_visual' },
+  /** Vídeo y fotografía de SOÑO (sin enlace de momento) */
+  carlosGrimalt: { handle: 'Carlos Grimalt' },
 } as const;
 
-export type Credit = (typeof photographers)[keyof typeof photographers];
+export interface Credit {
+  handle: string;
+  /** Instagram u otra web; sin url se muestra solo el nombre */
+  url?: string;
+}

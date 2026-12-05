@@ -76,6 +76,7 @@ export function pieceSchema(p: Piece, lang: Lang): JsonLd {
     image: abs(p.ogImage),
     ...(p.durationMin ? { timeRequired: `PT${p.durationMin}M` } : {}),
     creator: { '@id': ORG_ID },
+    ...(p.cast ? { contributor: p.cast.map((c) => ({ '@type': 'Person', name: c.name })) } : {}),
     keywords: p.tags.map((t) => t[lang]).join(', '),
     inLanguage: lang === 'es' ? 'es-ES' : 'en',
   };

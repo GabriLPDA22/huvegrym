@@ -10,6 +10,7 @@ import { routes, SECTION, sectionHref } from '@/i18n/routes';
 import { ui } from '@/i18n/ui';
 import { seo, site } from '@/data/site';
 import { pieces, type Piece } from '@/data/pieces';
+import { artists } from '@/data/artists';
 import { breadcrumbSchema, graph, organizationSchema, pieceSchema } from '@/lib/schema';
 
 interface Props {
@@ -80,9 +81,9 @@ const facts = [
       <div class="container p-body__grid">
         <div>
           <p class="kicker" data-reveal>{ui.aboutPiece[lang]}</p>
-          <p id="piece-about" class="lead p-body__lead" data-reveal>{p.preview[lang]}</p>
+          <p id="piece-about" class="lead p-body__lead" data-reveal>{(p.logline ?? p.preview)[lang]}</p>
           <div class="prose p-body__story" data-reveal>
-            {p.story[lang].map((para) => <p>{para}</p>)}
+            {p.story[lang].map((para) => <p set:html={para} />)}
           </div>
         </div>
         <aside class="p-body__aside" data-reveal>
@@ -103,19 +104,173 @@ const facts = [
               {ui.contactCta[lang]}
               <Icon name="arrow" />
             </a>
+            {
+              p.dossier && (
+                <a class="p-book__dossier" href={p.dossier[lang].href} download>
+                  <span class="p-book__dossier-label">
+                    {ui.downloadDossier[lang]}
+                    <Icon name="arrow" />
+                  </span>
+                  <span class="p-book__dossier-meta">PDF · {p.dossier[lang].sizeMb} MB</span>
+                </a>
+              )
+            }
           </div>
         </aside>
       </div>
     </section>
 
+    {
+      p.synopsis && (
+        <section class="p-synopsis" aria-labelledby="piece-synopsis">
+          <div class="p-synopsis__bg" aria-hidden="true">
+            <Picture src={p.synopsisImage ?? p.video.poster} formats={['avif']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="100vw" alt="" loading="lazy" />
+          </div>
+          <div class="container p-synopsis__inner">
+            <h2 class="kicker" id="piece-synopsis" data-reveal>{ui.synopsis[lang]}</h2>
+            <div class="p-synopsis__poem" data-reveal>
+              {p.synopsis[lang].map((st) => <p set:html={st.replaceAll('\n', '<br />')} />)}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
     <section class="section p-video" aria-labelledby="piece-video">
       <div class="container">
-        <p class="kicker" id="piece-video" data-reveal>{ui.watchTrailer[lang]}</p>
+        <h2 class="kicker" id="piece-video" data-reveal>{p.video.label[lang] ?? ui.watchTrailer[lang]}</h2>
         <div class="p-video__player" data-reveal>
           <VideoPlayer video={p.video} title={p.title} lang={lang} sizes="(min-width: 80em) 1200px, 100vw" headingLevel="p" />
         </div>
+        {
+          p.fullVideos && (
+            <>
+              <h2 class="kicker p-video__more" data-reveal>{ui.fullPiece[lang]}</h2>
+              <div class="p-video__grid">
+                {p.fullVideos.map((v) => (
+                  <div data-reveal>
+                    <VideoPlayer
+                      video={{ youtubeId: v.youtubeId, poster: v.poster, label: v.label }}
+                      title={v.note[lang]}
+                      lang={lang}
+                      sizes="(min-width: 64em) 50vw, 100vw"
+                    />
+                  </div>
+                ))}
+              </div>
+              <p class="p-video__note">
+                {ui.youtubeNote[lang]} <a href={routes.cookies[lang]}>{ui.cookiePolicy[lang].toLowerCase()}</a>.
+              </p>
+            </>
+          )
+        }
       </div>
     </section>
+
+    {
+      p.cast && (
+        <section class="section p-cast" aria-labelledby="piece-cast">
+          <div class="container">
+            <h2 class="kicker" id="piece-cast" data-reveal>{ui.castTitle[lang]}</h2>
+            <ul class="p-cast__list" role="list">
+              {p.cast.map((c, i) => {
+                const a = c.artistSlug ? artists.find((x) => x.slug === c.artistSlug) : undefined;
+                const img = a?.portrait.src ?? c.portrait;
+                const href = a ? routes.artist(a.slug)[lang] : undefined;
+                return (
+                  <li class="p-cast__item" data-reveal style={`--i:${i}`}>
+                    {img && (
+                      <div class="p-cast__img">
+                        <Picture
+                          src={img}
+                          formats={['avif']}
+                          fallbackFormat="webp"
+                          widths={[320, 480, 720]}
+                          sizes="(min-width: 64em) 30vw, (min-width: 40em) 45vw, 100vw"
+                          alt={c.name}
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
+                    <h3 class="p-cast__name">{href ? <a href={href}>{c.name}</a> : c.name}</h3>
+                    <p class="p-cast__role">{c.role[lang]}</p>
+                    {c.bio && <p class="p-cast__bio">{c.bio[lang]}</p>}
+                    {href && (
+                      <a class="link-arrow p-cast__more" href={href} aria-hidden="true" tabindex="-1">
+                        {ui.viewPortfolio[lang]}
+                        <Icon name="arrow" />
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      p.sheet && (
+        <section class="section p-sheet" aria-labelledby="piece-sheet">
+          <div class="container p-sheet__grid">
+            <div>
+              <h2 class="kicker" id="piece-sheet" data-reveal>{ui.artisticSheet[lang]}</h2>
+              <dl class="p-sheet__list" data-reveal>
+                {p.sheet.map((r) => (
+                  <div>
+                    <dt>{r.role[lang]}</dt>
+                    <dd>{r.lines[lang].map((l) => <span set:html={l} />)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div class="p-sheet__aside" data-reveal>
+              {p.dossier && (
+                <a class="btn" href={p.dossier[lang].href} download>
+                  {ui.downloadDossier[lang]}
+                  <span class="p-sheet__size">PDF · {p.dossier[lang].sizeMb} MB</span>
+                </a>
+              )}
+              {p.support && (
+                <div class="p-sheet__support">
+                  <p class="kicker">{ui.supportedBy[lang]}</p>
+                  <ul role="list">
+                    {p.support.map((s) => <li>{s}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      p.gallery && (
+        <section class="section p-gallery" aria-labelledby="piece-gallery">
+          <div class="container">
+            <h2 class="kicker" id="piece-gallery" data-reveal>{ui.inPictures[lang]}</h2>
+            <ul class="p-gallery__grid" role="list">
+              {p.gallery.map((g, i) => (
+                <li class:list={['p-gallery__item', { 'p-gallery__item--wide': g.wide }]} data-reveal style={`--i:${i % 3}`}>
+                  <Picture
+                    src={g.src}
+                    formats={['avif']}
+                    fallbackFormat="webp"
+                    widths={[480, 800, 1200, 1600]}
+                    sizes={g.wide ? '(min-width: 64em) 66vw, 100vw' : '(min-width: 64em) 33vw, 100vw'}
+                    alt={g.alt[lang]}
+                    loading="lazy"
+                  />
+                </li>
+              ))}
+            </ul>
+            {p.credit && <PhotoCredit credit={p.credit} lang={lang} class="p-gallery__credit" />}
+          </div>
+        </section>
+      )
+    }
 
     {
       p.secondaryImage && (
@@ -299,6 +454,302 @@ const facts = [
 
   .p-video__player {
     margin-top: 2rem;
+  }
+
+  .p-book__dossier {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .p-book__dossier-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .p-book__dossier-label :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+    transition: translate 0.5s var(--ease-out);
+  }
+
+  .p-book__dossier-meta {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .p-book__dossier:hover .p-book__dossier-label {
+    color: var(--gold);
+  }
+
+  .p-book__dossier:hover .p-book__dossier-label :global(svg) {
+    translate: 0.3rem 0;
+  }
+
+  /* ---------- Sinopsis en verso ---------- */
+  .p-synopsis {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(5rem, 14vw, 10rem);
+  }
+
+  .p-synopsis__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .p-synopsis__bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 40%;
+  }
+
+  .p-synopsis__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--ink), transparent 18%, transparent 82%, var(--ink)),
+      linear-gradient(90deg, rgb(12 11 10 / 0.55), rgb(12 11 10 / 0.82) 55%);
+  }
+
+  .p-synopsis__poem {
+    display: grid;
+    gap: 1.4em;
+    margin-top: 2rem;
+    font-family: var(--ff-serif);
+    font-size: clamp(1.35rem, 1rem + 1.6vw, 2.2rem);
+    line-height: 1.3;
+    color: var(--bone);
+    text-wrap: balance;
+  }
+
+  .p-synopsis__poem :global(em) {
+    color: var(--gold-2);
+  }
+
+  .p-synopsis__poem p:last-child {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  @media (min-width: 64em) {
+    .p-synopsis__inner {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      align-items: start;
+    }
+    .p-synopsis__poem {
+      margin-top: 0;
+      text-align: right;
+    }
+  }
+
+  /* ---------- Vídeos completos ---------- */
+  .p-video__more {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .p-video__grid {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 1.75rem;
+  }
+
+  @media (min-width: 64em) {
+    .p-video__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .p-video__note {
+    margin-top: 1.5rem;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .p-video__note a {
+    text-decoration: underline;
+  }
+
+  /* ---------- Intérpretes ---------- */
+  .p-cast__list {
+    display: grid;
+    gap: 3rem 2rem;
+    margin-top: 2rem;
+  }
+
+  .p-cast__img {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ink-3);
+  }
+
+  .p-cast__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05) brightness(0.9);
+  }
+
+  .p-cast__name {
+    margin-top: 1.25rem;
+    font-family: var(--ff-serif);
+    font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+    line-height: 1;
+  }
+
+  .p-cast__name a:hover {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .p-cast__role {
+    margin-top: 0.5rem;
+    font-size: var(--fs-sm);
+    color: var(--gold);
+  }
+
+  .p-cast__bio {
+    margin-top: 1rem;
+    font-size: var(--fs-sm);
+    color: var(--bone-dim);
+  }
+
+  .p-cast__more {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 40em) {
+    .p-cast__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .p-cast__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Ficha artística ---------- */
+  .p-sheet {
+    border-top: 1px solid var(--line);
+  }
+
+  .p-sheet__grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .p-sheet__list {
+    display: grid;
+    margin-top: 1.5rem;
+  }
+
+  .p-sheet__list div {
+    display: grid;
+    gap: 0.35rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .p-sheet__list dt {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .p-sheet__list dd {
+    display: grid;
+    gap: 0.2rem;
+    font-family: var(--ff-serif);
+    font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.3;
+  }
+
+  .p-sheet__list dd :global(em) {
+    color: var(--gold-2);
+  }
+
+  .p-sheet__size {
+    opacity: 0.7;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  .p-sheet__support {
+    margin-top: 2.5rem;
+  }
+
+  .p-sheet__support ul {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    color: var(--bone-dim);
+  }
+
+  @media (min-width: 64em) {
+    .p-sheet__grid {
+      grid-template-columns: 1.4fr 1fr;
+      gap: clamp(3rem, 8vw, 8rem);
+      align-items: start;
+    }
+    .p-sheet__aside {
+      padding-top: 3rem;
+    }
+  }
+
+  /* ---------- Galería ---------- */
+  .p-gallery__grid {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .p-gallery__item {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--ink-3);
+  }
+
+  .p-gallery__item :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .p-gallery__credit {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 40em) {
+    .p-gallery__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .p-gallery__item--wide {
+      grid-column: span 2;
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .p-gallery__grid {
+      gap: 1rem;
+    }
   }
 
   .p-still {

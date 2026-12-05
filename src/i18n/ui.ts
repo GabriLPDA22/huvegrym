@@ -113,6 +113,17 @@ export const ui = {
     en: 'Write to us and we will send you all the information about the piece.',
   },
   otherPieces: { es: 'Otras obras', en: 'Other works' },
+  synopsis: { es: 'Sinopsis', en: 'Synopsis' },
+  fullPiece: { es: 'La obra completa', en: 'The full piece' },
+  castTitle: { es: 'Intérpretes', en: 'Performers' },
+  artisticSheet: { es: 'Ficha artística', en: 'Credits' },
+  downloadDossier: { es: 'Descargar dossier', en: 'Download press kit' },
+  supportedBy: { es: 'Con el apoyo de', en: 'With the support of' },
+  inPictures: { es: 'En escena', en: 'On stage' },
+  youtubeNote: {
+    es: 'Estos vídeos se reproducen en YouTube: no se conecta con YouTube hasta que pulsas reproducir. Más información en la',
+    en: 'These videos play on YouTube: no connection to YouTube is made until you press play. More information in the',
+  },
   // Consentimiento
   consentText: {
     es: 'Usamos cookies de analítica (Google Analytics) para saber cómo se usa la web y mejorarla. Solo se activan si las aceptas.',

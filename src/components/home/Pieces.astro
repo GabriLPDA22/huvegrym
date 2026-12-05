@@ -32,19 +32,21 @@ const { lang } = Astro.props;
                 alt=""
                 loading="lazy"
               />
-              <video
-                class="piece__clip"
-                data-preview
-                data-src={p.clip.mp4}
-                data-src-webm={p.clip.webm}
-                muted
-                loop
-                playsinline
-                preload="none"
-                width="800"
-                height="450"
-                tabindex="-1"
-              ></video>
+              {p.clip && (
+                <video
+                  class="piece__clip"
+                  data-preview
+                  data-src={p.clip.mp4}
+                  data-src-webm={p.clip.webm}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  width="800"
+                  height="450"
+                  tabindex="-1"
+                ></video>
+              )}
             </a>
             <div class="piece__body" data-reveal style="--i:1">
               <span class="piece__index">{String(i + 1).padStart(2, '0')}</span>

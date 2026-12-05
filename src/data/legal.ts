@@ -21,7 +21,7 @@ export const legal = {
   email: site.email,
   website: site.url,
   /** Fecha de la última revisión de los textos legales (ISO). */
-  updated: '2026-09-30',
+  updated: '2026-12-05',
 } as const;
 
 export const LEGAL_REQUIRED = ['holder', 'taxId', 'address'] as const;

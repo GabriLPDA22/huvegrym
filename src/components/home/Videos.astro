@@ -4,18 +4,22 @@ import VideoPlayer from '@/components/VideoPlayer.astro';
 import type { Lang } from '@/i18n/config';
 import { SECTION } from '@/i18n/routes';
 import { ui } from '@/i18n/ui';
+import { routes } from '@/i18n/routes';
 import { pieces } from '@/data/pieces';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+// Con un número impar de vídeos, el primero (el más reciente) va destacado a todo el ancho
+const featured = pieces.length % 2 === 1;
+const hasYouTube = pieces.some((p) => p.video.youtubeId);
 ---
 
 <section id={SECTION.videos} class="section videos" aria-labelledby="videos-title">
   <div class="container">
     <SectionHeading id="videos-title" index={5} kicker={ui.videosKicker[lang]} lines={ui.videosTitle[lang]} />
-    <div class="videos__grid">
+    <div class:list={['videos__grid', { 'videos__grid--featured': featured }]}>
       {
         pieces.map((p, i) => (
           <div data-reveal style={`--i:${i}`}>
@@ -24,12 +28,29 @@ const { lang } = Astro.props;
         ))
       }
     </div>
+    {
+      hasYouTube && (
+        <p class="videos__note">
+          {ui.youtubeNote[lang]} <a href={routes.cookies[lang]}>{ui.cookiePolicy[lang].toLowerCase()}</a>.
+        </p>
+      )
+    }
   </div>
 </section>
 
 <style>
   .videos {
     background: var(--ink-2);
+  }
+
+  .videos__note {
+    margin-top: 2rem;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .videos__note a {
+    text-decoration: underline;
   }
 
   .videos__grid {
@@ -43,6 +64,18 @@ const { lang } = Astro.props;
       grid-template-columns: 1fr 1fr;
     }
     .videos__grid > :nth-child(2) {
+      margin-top: 6rem;
+    }
+
+    .videos__grid--featured > :first-child {
+      grid-column: 1 / -1;
+    }
+
+    .videos__grid--featured > :nth-child(2) {
+      margin-top: 0;
+    }
+
+    .videos__grid--featured > :nth-child(3) {
       margin-top: 6rem;
     }
   }
