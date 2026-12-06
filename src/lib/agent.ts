@@ -111,10 +111,9 @@ export function pieceMarkdown(p: Piece, lang: Lang): string {
     `${lang === 'es' ? 'Compañía' : 'Company'}: [${site.name}](${abs(routes.home[lang])})`,
   ]);
 
-  const videos = [
-    p.video.youtubeId ? `${p.video.label[lang]}: ${youtube(p.video.youtubeId)}` : p.video.src && `${p.video.label[lang]}: ${abs(p.video.src)}`,
-    ...(p.fullVideos ?? []).map((v) => `${v.label[lang]}: ${youtube(v.youtubeId)}`),
-  ].filter((v): v is string => Boolean(v));
+  const v = p.video;
+  const videoUrl = v?.youtubeId ? youtube(v.youtubeId) : v?.src && abs(v.src);
+  const videos = v && videoUrl ? [`${v.label[lang]}: ${videoUrl}`] : [];
 
   return joinBlocks([
     `# ${p.title}`,

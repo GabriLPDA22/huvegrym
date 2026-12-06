@@ -9,6 +9,7 @@ import { routes } from '@/i18n/routes';
 import { ui } from '@/i18n/ui';
 import { seo, site } from '@/data/site';
 import { legal } from '@/data/legal';
+import { usesYouTube } from '@/data/pieces';
 
 interface Props {
   lang: Lang;
@@ -87,13 +88,22 @@ const mail = `mailto:${legal.email}`;
         )}
 
         <h2>Vídeos</h2>
-        <p>
-          Los tráileres están alojados en nuestro propio servidor. Algunos vídeos completos están en YouTube: el reproductor no
-          se carga hasta que pulsas «Reproducir» y usa el modo de privacidad mejorada (youtube-nocookie.com). Desde ese
-          momento, YouTube (Google) puede guardar información en tu navegador según su propia
-          <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">política de cookies</a>.
-          Si no pulsas, no se establece ninguna conexión con YouTube.
-        </p>
+        {
+          usesYouTube ? (
+            <p>
+              Los tráileres están alojados en nuestro propio servidor. Algunos vídeos están en YouTube: el reproductor no se
+              carga hasta que pulsas «Reproducir» y usa el modo de privacidad mejorada (youtube-nocookie.com). Desde ese
+              momento, YouTube (Google) puede guardar información en tu navegador según su propia
+              <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">política de cookies</a>.
+              Si no pulsas, no se establece ninguna conexión con YouTube.
+            </p>
+          ) : (
+            <p>
+              Los vídeos están alojados en nuestro propio servidor y se reproducen sin servicios de terceros, así que no
+              instalan cookies.
+            </p>
+          )
+        }
 
         <h2>Más información</h2>
         <p>
@@ -161,13 +171,19 @@ const mail = `mailto:${legal.email}`;
         )}
 
         <h2>Videos</h2>
-        <p>
-          Trailers are hosted on our own server. Some full-length videos are on YouTube: the player is not loaded until you
-          press “Play” and it uses privacy-enhanced mode (youtube-nocookie.com). From that moment on, YouTube (Google) may
-          store information in your browser under its own
-          <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">cookie policy</a>. If
-          you do not press play, no connection to YouTube is made.
-        </p>
+        {
+          usesYouTube ? (
+            <p>
+              Trailers are hosted on our own server. Some videos are on YouTube: the player is not loaded until you press
+              “Play” and it uses privacy-enhanced mode (youtube-nocookie.com). From that moment on, YouTube (Google) may store
+              information in your browser under its own
+              <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">cookie policy</a>. If
+              you do not press play, no connection to YouTube is made.
+            </p>
+          ) : (
+            <p>Videos are hosted on our own server and play without third-party services, so they set no cookies.</p>
+          )
+        }
 
         <h2>More information</h2>
         <p>

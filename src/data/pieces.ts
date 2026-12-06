@@ -9,8 +9,6 @@ import pasDeTroisAlt from '@/assets/images/pieces/pas-de-trois-2.jpg';
 import pasDeTroisPoster from '@/assets/images/pieces/pas-de-trois-poster.jpg';
 import sonoImg from '@/assets/images/pieces/sono.jpg';
 import sonoCasa from '@/assets/images/pieces/sono-casa.jpg';
-import sonoSuelo from '@/assets/images/pieces/sono-suelo.jpg';
-import sonoTeatro from '@/assets/images/pieces/sono-teatro.jpg';
 import sonoEscena1 from '@/assets/images/pieces/sono-escena-1.jpg';
 import sonoEscena2 from '@/assets/images/pieces/sono-escena-2.jpg';
 import sonoPapel from '@/assets/images/pieces/sono-papel.jpg';
@@ -29,15 +27,6 @@ export interface PieceVideo {
   height?: number;
   /** El vídeo tiene sonido: el reproductor arranca con audio */
   audio?: boolean;
-}
-
-/** Vídeo completo alojado en YouTube. Se carga solo al pulsar (fachada). */
-export interface FullVideo {
-  youtubeId: string;
-  label: Localized;
-  note: Localized;
-  poster: ImageMetadata;
-  posterAlt: Localized;
 }
 
 /** Intérprete o creador. artistSlug enlaza con su página si es de la compañía. */
@@ -64,7 +53,8 @@ export interface Piece {
   imageAlt: Localized;
   credit?: Credit;
   secondaryImage?: { src: ImageMetadata; alt: Localized };
-  video: PieceVideo;
+  /** Teaser o tráiler. Nunca la pieza completa (lo pide la asociación que la protege). */
+  video?: PieceVideo;
   /** Clip corto sin sonido para la vista previa de la tarjeta (mp4 + webm). */
   clip?: { mp4: string; webm: string };
   ogImage: string;
@@ -78,7 +68,6 @@ export interface Piece {
   cast?: CastMember[];
   /** Ficha artística. Cada valor es una lista de líneas; admiten <em> */
   sheet?: { role: Localized; lines: Localized<string[]> }[];
-  fullVideos?: FullVideo[];
   /** Dossier descargable por idioma */
   dossier?: Localized<{ href: string; sizeMb: number }>;
   /** Entidades que han apoyado la pieza */
@@ -188,21 +177,9 @@ export const pieces: Piece[] = [
         lines: { es: ['16 minutos'], en: ['16 minutes'] },
       },
     ],
-    fullVideos: [
-      {
-        youtubeId: 'y9MFSEz_4O4',
-        label: { es: 'Espacio no convencional', en: 'Non-conventional space' },
-        note: { es: 'Vídeo completo de la pieza', en: 'Full video of the piece' },
-        poster: sonoSuelo,
-        posterAlt: {
-          es: 'Intérprete de SOÑO tumbada en el suelo de una casa con un teléfono rojo',
-          en: 'SOÑO performer lying on the floor of a house holding a red telephone',
-        },
-      },
-    ],
     dossier: {
       es: { href: '/dossier/sono-dossier-es.pdf', sizeMb: 1.7 },
-      en: { href: '/dossier/sono-dossier-en.pdf', sizeMb: 1.7 },
+      en: { href: '/dossier/sono-dossier-en.pdf', sizeMb: 1.6 },
     },
     support: ['Ayuntamiento de Zaragoza', 'Centro de Danza de Zaragoza', 'Conservatorio Superior de Danza de Madrid (CSDMA)'],
     gallery: [
@@ -234,19 +211,14 @@ export const pieces: Piece[] = [
       en: 'The three SOÑO performers pull on a red telephone cord on stage',
     },
     credit: photographers.carlosGrimalt,
-    // PENDIENTE: cuando esté el teaser (public/media/video/sono-teaser.mp4), pasa a
-    // ser el vídeo principal { src, poster: sonoCasa, label: Teaser, audio: true } y
-    // la versión teatro se mueve a fullVideos.
-    video: {
-      youtubeId: 'IkAKnTbSGOE',
-      poster: sonoTeatro,
-      label: { es: 'Versión teatro', en: 'Theatre version' },
-    },
+    // Sin vídeo hasta tener el teaser: la pieza completa no se publica en la web.
+    // PENDIENTE: video: { src: '/media/video/sono-teaser.mp4', srcHd: '/media/video/sono-teaser-1080.mp4',
+    //   poster: <foto>, label: { es: 'Teaser', en: 'Teaser' }, audio: true }
     synopsisImage: sonoCasa,
     ogImage: '/og/sono.jpg',
     seoDescription: {
-      es: 'SOÑO, pieza de danza contemporánea (16 min) de Vega Grimalt, Hugo Grimalt y Laura L. Muñoz para espacios no convencionales. Teaser, vídeo y dossier.',
-      en: 'SOÑO, a 16-minute contemporary dance piece by Vega Grimalt, Hugo Grimalt and Laura L. Muñoz for non-conventional spaces. Teaser, video and dossier.',
+      es: 'SOÑO, pieza de danza contemporánea (16 min) de Vega Grimalt, Hugo Grimalt y Laura L. Muñoz para espacios no convencionales. Fotos, ficha y dossier.',
+      en: 'SOÑO, a 16-minute contemporary dance piece by Vega Grimalt, Hugo Grimalt and Laura L. Muñoz for non-conventional spaces. Photos, credits and press kit.',
     },
   },
   {
@@ -353,3 +325,6 @@ export const pieces: Piece[] = [
 ];
 
 export const getPiece = (slug: string) => pieces.find((p) => p.slug === slug);
+
+/** Hay algún vídeo de YouTube (aviso de privacidad y política de cookies). */
+export const usesYouTube = pieces.some((p) => p.video?.youtubeId);

@@ -124,7 +124,7 @@ const facts = [
       p.synopsis && (
         <section class="p-synopsis" aria-labelledby="piece-synopsis">
           <div class="p-synopsis__bg" aria-hidden="true">
-            <Picture src={p.synopsisImage ?? p.video.poster} formats={['avif']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="100vw" alt="" loading="lazy" />
+            <Picture src={p.synopsisImage ?? p.video?.poster ?? p.image} formats={['avif']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="100vw" alt="" loading="lazy" />
           </div>
           <div class="container p-synopsis__inner">
             <h2 class="kicker" id="piece-synopsis" data-reveal>{ui.synopsis[lang]}</h2>
@@ -136,36 +136,23 @@ const facts = [
       )
     }
 
-    <section class="section p-video" aria-labelledby="piece-video">
-      <div class="container">
-        <h2 class="kicker" id="piece-video" data-reveal>{p.video.label[lang] ?? ui.watchTrailer[lang]}</h2>
-        <div class="p-video__player" data-reveal>
-          <VideoPlayer video={p.video} title={p.title} lang={lang} sizes="(min-width: 80em) 1200px, 100vw" headingLevel="p" />
-        </div>
-        {
-          p.fullVideos && (
-            <>
-              <h2 class="kicker p-video__more" data-reveal>{ui.fullPiece[lang]}</h2>
-              <div class="p-video__grid">
-                {p.fullVideos.map((v) => (
-                  <div data-reveal>
-                    <VideoPlayer
-                      video={{ youtubeId: v.youtubeId, poster: v.poster, label: v.label }}
-                      title={v.note[lang]}
-                      lang={lang}
-                      sizes="(min-width: 64em) 50vw, 100vw"
-                    />
-                  </div>
-                ))}
-              </div>
+    {
+      p.video && (
+        <section class="section p-video" aria-labelledby="piece-video">
+          <div class="container">
+            <h2 class="kicker" id="piece-video" data-reveal>{p.video.label[lang] ?? ui.watchTrailer[lang]}</h2>
+            <div class="p-video__player" data-reveal>
+              <VideoPlayer video={p.video} title={p.title} lang={lang} sizes="(min-width: 80em) 1200px, 100vw" headingLevel="p" />
+            </div>
+            {p.video.youtubeId && (
               <p class="p-video__note">
                 {ui.youtubeNote[lang]} <a href={routes.cookies[lang]}>{ui.cookiePolicy[lang].toLowerCase()}</a>.
               </p>
-            </>
-          )
-        }
-      </div>
-    </section>
+            )}
+          </div>
+        </section>
+      )
+    }
 
     {
       p.cast && (
@@ -556,23 +543,7 @@ const facts = [
     }
   }
 
-  /* ---------- Vídeos completos ---------- */
-  .p-video__more {
-    margin-top: clamp(3.5rem, 7vw, 5.5rem);
-  }
-
-  .p-video__grid {
-    display: grid;
-    gap: 2.5rem;
-    margin-top: 1.75rem;
-  }
-
-  @media (min-width: 64em) {
-    .p-video__grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
+  /* ---------- Vídeo ---------- */
   .p-video__note {
     margin-top: 1.5rem;
     font-size: var(--fs-xs);

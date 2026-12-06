@@ -5,15 +5,15 @@ import type { Lang } from '@/i18n/config';
 import { SECTION } from '@/i18n/routes';
 import { ui } from '@/i18n/ui';
 import { routes } from '@/i18n/routes';
-import { pieces } from '@/data/pieces';
+import { pieces, usesYouTube } from '@/data/pieces';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+const withVideo = pieces.flatMap((p) => (p.video ? [{ title: p.title, video: p.video }] : []));
 // Con un número impar de vídeos, el primero (el más reciente) va destacado a todo el ancho
-const featured = pieces.length % 2 === 1;
-const hasYouTube = pieces.some((p) => p.video.youtubeId);
+const featured = withVideo.length % 2 === 1;
 ---
 
 <section id={SECTION.videos} class="section videos" aria-labelledby="videos-title">
@@ -21,7 +21,7 @@ const hasYouTube = pieces.some((p) => p.video.youtubeId);
     <SectionHeading id="videos-title" index={5} kicker={ui.videosKicker[lang]} lines={ui.videosTitle[lang]} />
     <div class:list={['videos__grid', { 'videos__grid--featured': featured }]}>
       {
-        pieces.map((p, i) => (
+        withVideo.map((p, i) => (
           <div data-reveal style={`--i:${i}`}>
             <VideoPlayer video={p.video} title={p.title} lang={lang} />
           </div>
@@ -29,7 +29,7 @@ const hasYouTube = pieces.some((p) => p.video.youtubeId);
       }
     </div>
     {
-      hasYouTube && (
+      usesYouTube && (
         <p class="videos__note">
           {ui.youtubeNote[lang]} <a href={routes.cookies[lang]}>{ui.cookiePolicy[lang].toLowerCase()}</a>.
         </p>

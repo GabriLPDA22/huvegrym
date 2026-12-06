@@ -115,7 +115,6 @@ export const ui = {
   },
   otherPieces: { es: 'Otras obras', en: 'Other works' },
   synopsis: { es: 'Sinopsis', en: 'Synopsis' },
-  fullPiece: { es: 'La obra completa', en: 'The full piece' },
   castTitle: { es: 'Intérpretes', en: 'Performers' },
   artisticSheet: { es: 'Ficha artística', en: 'Credits' },
   downloadDossier: { es: 'Descargar dossier', en: 'Download press kit' },
