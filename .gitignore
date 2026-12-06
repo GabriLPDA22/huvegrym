@@ -56,3 +56,7 @@ temp/
 
 # Astro
 .astro/
+
+# Vídeos originales sin comprimir (GitHub no admite >100 MB)
+*.mov
+*.MOV
