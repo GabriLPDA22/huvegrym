@@ -13,6 +13,7 @@ import sonoEscena1 from '@/assets/images/pieces/sono-escena-1.jpg';
 import sonoEscena2 from '@/assets/images/pieces/sono-escena-2.jpg';
 import sonoPapel from '@/assets/images/pieces/sono-papel.jpg';
 import sonoTelefono from '@/assets/images/pieces/sono-telefono.jpg';
+import sonoTeaserPoster from '@/assets/images/pieces/sono-teaser.jpg';
 import lauraImg from '@/assets/images/artists/laura-lopez-munoz.jpg';
 
 export interface PieceVideo {
@@ -27,6 +28,9 @@ export interface PieceVideo {
   height?: number;
   /** El vídeo tiene sonido: el reproductor arranca con audio */
   audio?: boolean;
+  /** Duración en segundos y fecha de publicación (ISO): datos VideoObject para Google */
+  durationSec?: number;
+  uploadDate?: string;
 }
 
 /** Intérprete o creador. artistSlug enlaza con su página si es de la compañía. */
@@ -211,14 +215,24 @@ export const pieces: Piece[] = [
       en: 'The three SOÑO performers pull on a red telephone cord on stage',
     },
     credit: photographers.carlosGrimalt,
-    // Sin vídeo hasta tener el teaser: la pieza completa no se publica en la web.
-    // PENDIENTE: video: { src: '/media/video/sono-teaser.mp4', srcHd: '/media/video/sono-teaser-1080.mp4',
-    //   poster: <foto>, label: { es: 'Teaser', en: 'Teaser' }, audio: true }
+    // Solo el teaser: la pieza completa no se publica en la web (protección de la obra).
+    video: {
+      src: '/media/video/sono-teaser.mp4',
+      srcHd: '/media/video/sono-teaser-1080.mp4',
+      poster: sonoTeaserPoster,
+      label: { es: 'Teaser', en: 'Teaser' },
+      width: 1920,
+      height: 1080,
+      audio: true,
+      durationSec: 122,
+      uploadDate: '2026-12-06T18:00:00+01:00',
+    },
+    clip: { mp4: '/media/video/preview-sono.mp4', webm: '/media/video/preview-sono.webm' },
     synopsisImage: sonoCasa,
     ogImage: '/og/sono.jpg',
     seoDescription: {
-      es: 'SOÑO, pieza de danza contemporánea (16 min) de Vega Grimalt, Hugo Grimalt y Laura L. Muñoz para espacios no convencionales. Fotos, ficha y dossier.',
-      en: 'SOÑO, a 16-minute contemporary dance piece by Vega Grimalt, Hugo Grimalt and Laura L. Muñoz for non-conventional spaces. Photos, credits and press kit.',
+      es: 'SOÑO, pieza de danza contemporánea (16 min) de Vega Grimalt, Hugo Grimalt y Laura L. Muñoz para espacios no convencionales. Teaser, fotos y dossier.',
+      en: 'SOÑO, a 16-minute contemporary dance piece by Vega Grimalt, Hugo Grimalt and Laura L. Muñoz for non-conventional spaces. Teaser, photos and press kit.',
     },
   },
   {

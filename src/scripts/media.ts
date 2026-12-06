@@ -19,9 +19,11 @@ export function initPlayers() {
       }
       if (!btn.dataset.src) return;
       const video = document.createElement('video');
-      // 1080p solo si la pantalla lo aprovecha y no hay modo ahorro de datos
+      // 1080p en escritorio (pantalla ancha + ratón) y en pantallas densas grandes;
+      // los móviles cargan 720p para no gastar datos. Nunca con ahorro de datos.
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-      const wantsHd = !saveData && innerWidth * devicePixelRatio >= 1600;
+      const desktop = matchMedia('(min-width: 64em) and (pointer: fine)').matches;
+      const wantsHd = !saveData && (desktop || innerWidth * devicePixelRatio >= 1600);
       video.src = (wantsHd && btn.dataset.srcHd) || btn.dataset.src;
       video.controls = true;
       video.autoplay = true;

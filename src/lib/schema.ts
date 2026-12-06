@@ -1,4 +1,4 @@
-import type { Lang } from '@/i18n/config';
+import { HTML_LANG, type Lang } from '@/i18n/config';
 import { routes } from '@/i18n/routes';
 import { site } from '@/data/site';
 import { artists, type Artist } from '@/data/artists';
@@ -91,6 +91,22 @@ export function pieceSchema(p: Piece, lang: Lang): JsonLd {
     ...(p.durationMin ? { timeRequired: `PT${p.durationMin}M` } : {}),
     creator: { '@id': ORG_ID },
     ...(p.cast ? { contributor: p.cast.map((c) => ({ '@type': 'Person', name: c.name })) } : {}),
+    ...(p.video?.src && p.video.uploadDate
+      ? {
+          video: {
+            '@type': 'VideoObject',
+            name: `${p.title}: ${p.video.label[lang]}`,
+            description: p.seoDescription[lang],
+            thumbnailUrl: abs(p.ogImage),
+            contentUrl: abs(p.video.srcHd ?? p.video.src),
+            uploadDate: p.video.uploadDate,
+            ...(p.video.durationSec
+              ? { duration: `PT${Math.floor(p.video.durationSec / 60)}M${p.video.durationSec % 60}S` }
+              : {}),
+            inLanguage: HTML_LANG[lang],
+          },
+        }
+      : {}),
     keywords: p.tags.map((t) => t[lang]).join(', '),
     inLanguage: lang === 'es' ? 'es-ES' : 'en',
   };
